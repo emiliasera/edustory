@@ -149,7 +149,7 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
 .spread .pg{border-radius:0;box-shadow:none}
 .spread .pg-img{border-right:1px solid rgba(0,0,0,.08)}
 .spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:36px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.10) 45%,rgba(0,0,0,.16) 50%,rgba(0,0,0,.10) 55%,rgba(0,0,0,0));pointer-events:none}
-.pg-img img,.single .img-box img,.cover img{width:100%;height:100%;object-fit:contain;display:block;background:var(--pg-bg,#fff)}
+.pg-img img,.single .img-box img,.cover img,.solo-img img{width:100%;height:100%;object-fit:contain;display:block;background:var(--pg-bg,#fff)}
 .pg-text{display:flex;align-items:center;justify-content:center}
 .txt{width:100%;max-height:100%;overflow:hidden;padding:9% 9%;font-family:var(--book-font);letter-spacing:var(--book-ls,0);word-spacing:var(--book-ws,0);line-height:var(--book-lh,1.45)}
 .txt p{margin:0 0 .55em}
@@ -162,6 +162,21 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
 .single .img-box{min-height:0}
 .single .txt-box{min-height:0;display:flex;align-items:center;border-top:1px solid rgba(0,0,0,.06)}
 .single .txt{padding:4% 7% 7%}
+/* layout delle pagine */
+.single.tsopra{grid-template-rows:38% 62%}
+.single.tsopra .txt-box{border-top:0;border-bottom:1px solid rgba(0,0,0,.06)}
+.single.tsopra .txt{padding:7% 7% 4%}
+.single.tgrande{grid-template-rows:80% 20%}
+.single.tgrande .txt{padding:2% 6%;text-align:center}
+.fascia .img-full{position:absolute;inset:0}
+.fascia .img-full img{width:100%;height:100%;object-fit:cover;display:block}
+.fascia .band{position:absolute;left:4%;right:4%;bottom:4%;background:var(--band,rgba(255,255,255,.92));color:var(--pg-ink,#1b2330);border-radius:.7em;box-shadow:0 3px 14px rgba(0,0,0,.2)}
+.fascia .band.top{bottom:auto;top:4%}
+.fascia .band .txt{padding:4% 6%}
+.fascia .pno,.solo-img .pno{background:var(--band,rgba(255,255,255,.85));border-radius:.4em;padding:0 .35em;opacity:.85}
+.fascia .band.top ~ .pno{bottom:2.2%}
+.solo-txt{display:flex;align-items:center;justify-content:center}
+.solo-txt .txt{text-align:center}
 .cover{display:grid;grid-template-rows:73% 27%}
 .cover img,.cover .missing{min-height:0}
 .cover .cover-band{display:flex;flex-direction:column;justify-content:center;padding:2% 7% 4%;text-align:center;min-height:0;overflow:hidden}
@@ -176,8 +191,8 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
 .end .made{font-size:.65em;opacity:.6;margin-top:1.4em;font-family:var(--ui);flex:0 0 auto}
 .missing{display:grid;place-items:center;width:100%;height:100%;color:#8a95a5;font-family:var(--ui);font-size:.9em;background:repeating-linear-gradient(45deg,#f4f6f9,#f4f6f9 12px,#eceff4 12px,#eceff4 24px)}
 .swatch-bianco{--pg-bg:#ffffff;--pg-ink:#1b2330}
-.swatch-crema{--pg-bg:#fbf6e9;--pg-ink:#1b2330}
-.swatch-scuro{--pg-bg:#1e2430;--pg-ink:#f5f1e6;--hl:#7a5c00}
+.swatch-crema{--pg-bg:#fbf6e9;--pg-ink:#1b2330;--band:rgba(251,246,233,.94)}
+.swatch-scuro{--pg-bg:#1e2430;--pg-ink:#f5f1e6;--hl:#7a5c00;--band:rgba(30,36,48,.92)}
 .swatch-scuro .w.hl{color:#fff}
 .font-standard{--book-font:"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif;--book-ls:0;--book-ws:0;--book-lh:1.45}
 .font-alta{--book-font:Verdana,Tahoma,"DejaVu Sans",sans-serif;--book-ls:.05em;--book-ws:.12em;--book-lh:1.7}
@@ -225,6 +240,22 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
 .pend .fine{font-weight:700}
 .pend .credits{white-space:pre-line;opacity:.85}
 .pend .made{font-family:var(--ui);opacity:.6;margin-top:6mm}
+.pp.tsopra{grid-template-rows:36% 64%}
+.pp.tsopra.land{grid-template-rows:none;grid-template-columns:42% 58%}
+.pp.tg{grid-template-rows:82% 18%}
+.pp.tg .ptxt .in{text-align:center}
+.pf{position:relative;height:100%}
+.pf .pimg{position:absolute;inset:0}
+.pf .pimg img{width:100%;height:100%;object-fit:contain}
+.pf.full .pimg img{object-fit:cover}
+.pf .band{position:absolute;left:4%;right:4%;bottom:3%;max-height:40%;background:rgba(255,255,255,.93);border-radius:3mm}
+.pf .band.top{bottom:auto;top:3%}
+.pst{height:100%;display:flex}
+.pst .ptxt{flex:1}
+.pst .ptxt .in{text-align:center}
+.pf .ptxt .in,.pst .ptxt .in{width:100%;padding:4mm 5mm;font-family:var(--book-font);line-height:var(--book-lh);letter-spacing:var(--book-ls);word-spacing:var(--book-ws)}
+.pf .ptxt .in p,.pst .ptxt .in p{margin:0 0 .5em}
+.pf .ptxt .in p:last-child,.pst .ptxt .in p:last-child{margin-bottom:0}
 .pno-p{position:absolute;bottom:3mm;right:5mm;font-family:var(--ui);font-size:9pt;color:#777}
 @media print{
   body{background:#fff}
@@ -285,7 +316,8 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
         <summary>Com'è fatto il codice del libro</summary>
         <p class="hint">Ogni parte comincia con un titolo tra segni di uguale. Le voci si scrivono in maiuscolo seguite dai due punti. Il testo di una voce può andare su più righe. Le parole in più (asterischi, elenchi puntati, blocchi di codice) vengono ignorate.</p>
         <pre id="modelloCodice"></pre>
-        <p class="hint">Voci del LIBRO: TITOLO, SOTTOTITOLO, AUTORE, LETTORI, LINGUA (es. italiano, inglese), MAIUSCOLO (sì/no). Voci di COPERTINA e PAGINA: IMMAGINE (nome della tavola), TESTO, ALT (descrizione per chi non vede l'immagine). Voci di FINE: TESTO, CREDITI.</p>
+        <p class="hint">Voci del LIBRO: TITOLO, SOTTOTITOLO, AUTORE, LETTORI, LINGUA (es. italiano, inglese), MAIUSCOLO (sì/no), LAYOUT (facoltativo, vale per tutte le pagine). Voci di COPERTINA e PAGINA: IMMAGINE (nome della tavola), TESTO, ALT (descrizione per chi non vede l'immagine), LAYOUT (facoltativo, solo per quella pagina). Voci di FINE: TESTO, CREDITI.</p>
+        <p class="hint">Valori di LAYOUT: classico (tavola sopra, testo sotto) · testo-sopra · fascia-sotto (tavola piena, testo in una fascia in basso) · fascia-sopra · tavola-grande (una riga di testo) · solo-tavola (pagina muta) · solo-testo.</p>
       </details>
     </section>
 
@@ -308,6 +340,9 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
         <textarea id="bCredits" rows="2" placeholder="es. Testo: classe 2ª B. Illustrazioni generate con l'intelligenza artificiale (Gemini)."></textarea>
         <p class="hint">Dichiarare che le illustrazioni sono generate con l'IA è una buona pratica di trasparenza (AI Act, art. 50).</p>
         <label class="f" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="bUpper"> Testo tutto in STAMPATO MAIUSCOLO (infanzia e prima classe)</label>
+        <label class="f" for="bLayout">Layout delle pagine</label>
+        <select id="bLayout"></select>
+        <p class="hint">Vale per tutto il libro. Ogni pagina può averne uno diverso: lo scegli nella sua scheda, qui sotto.</p>
 
         <h3>Tavole</h3>
         <div class="drop" id="dropImg" tabindex="0" role="button" aria-label="Carica le tavole: trascina qui le immagini o premi Invio per sceglierle">
@@ -438,7 +473,7 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border
 "use strict";
 /* EduStory — EduApp progettata da Emilia Sera — www.edugem.it — CC BY-NC-SA 4.0 */
 const ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -465,10 +500,35 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e) { 
 
 /* ---------------- Modello del libro ---------------- */
 function newBook(){
-  return { v:1, title:"", subtitle:"", author:"", readers:"", format:"verticale", lang:"it-IT", upper:false, credits:"", endText:"", pages:[] };
+  return { v:1, title:"", subtitle:"", author:"", readers:"", format:"verticale", lang:"it-IT", upper:false, layout:"classico", credits:"", endText:"", pages:[] };
 }
+const LAYOUTS = [
+  ["classico", "Tavola sopra, testo sotto", "su schermo largo: tavola a sinistra, testo a destra"],
+  ["testo-sopra", "Testo sopra, tavola sotto", "su schermo largo: testo a sinistra, tavola a destra"],
+  ["fascia-sotto", "Tavola piena, testo in una fascia in basso", ""],
+  ["fascia-sopra", "Tavola piena, testo in una fascia in alto", ""],
+  ["tavola-grande", "Tavola grande e una riga di testo", ""],
+  ["solo-tavola", "Solo tavola (pagina muta)", ""],
+  ["solo-testo", "Solo testo", ""]
+];
+const LAYOUT_IDS = LAYOUTS.map(l => l[0]);
+function layoutName(id){ const l = LAYOUTS.find(x => x[0] === id); return l ? l[1] : id; }
+function normLayout(v){
+  const s = String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[_]+/g, "-").trim();
+  if (!s) return "";
+  if (LAYOUT_IDS.includes(s)) return s;
+  if (/solo\s*-?\s*(tavola|immagine|illustrazione)|muta|senza\s+testo/.test(s)) return "solo-tavola";
+  if (/solo\s*-?\s*testo|senza\s+(tavola|immagine)/.test(s)) return "solo-testo";
+  if (/fascia/.test(s) && /(sopra|alto)/.test(s)) return "fascia-sopra";
+  if (/fascia|tavola\s+piena|immagine\s+piena|tutta\s+pagina|a\s+pieno|sfondo/.test(s)) return "fascia-sotto";
+  if (/(tavola|immagine)\s+grande|una\s+riga/.test(s)) return "tavola-grande";
+  if (/testo\s*-?\s*(sopra|in\s+alto)|(tavola|immagine)\s+sotto/.test(s)) return "testo-sopra";
+  if (/classic|standard|(tavola|immagine)\s+sopra|testo\s+sotto/.test(s)) return "classico";
+  return "";
+}
+function pageLayout(p){ return (p && p.kind === "page" && p.layout) || (book && book.layout) || "classico"; }
 function newPage(kind, num){
-  return { kind, num: num == null ? null : num, text:"", alt:"", imageKey: kind === "cover" ? "tavola-00" : (num != null ? "tavola-" + pad2(num) : ""), img:null, audio:null };
+  return { kind, num: num == null ? null : num, text:"", alt:"", imageKey: kind === "cover" ? "tavola-00" : (num != null ? "tavola-" + pad2(num) : ""), layout:"", img:null, audio:null };
 }
 function renumber(book){
   let n = 0;
@@ -494,7 +554,7 @@ function tidyText(s){
 /* ---------------- Parser del codice ---------------- */
 const SEC_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*(?:=+|\[)?\s*(LIBRO|COPERTINA|PAGINA\s*(\d+)|FINE|ULTIMA PAGINA|QUARTA DI COPERTINA)\s*(?:=+|\])?\s*(?:\*\*)?\s*:?\s*$/i;
 const PAGE_INLINE_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*PAGINA\s*(\d+)\s*(?:\*\*)?\s*[:.\-–]\s*(.+)$/i;
-const KEY_RE = /^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(TITOLO|SOTTOTITOLO|AUTRICE|AUTORE|AUTORI|LETTORI|ET[AÀ]|FORMATO|LINGUA|TESTO MAIUSCOLO|MAIUSCOLO|CARATTERE|IMMAGINE|TAVOLA|TESTO ALTERNATIVO|ALT|DESCRIZIONE|TESTO|AUDIO|CREDITI|NOTE)\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*(.*)$/i;
+const KEY_RE = /^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(TITOLO|SOTTOTITOLO|AUTRICE|AUTORE|AUTORI|LETTORI|ET[AÀ]|FORMATO|LINGUA|TESTO MAIUSCOLO|MAIUSCOLO|CARATTERE|IMMAGINE|TAVOLA|TESTO ALTERNATIVO|ALT|DESCRIZIONE|TESTO|AUDIO|CREDITI|NOTE|LAYOUT|IMPAGINAZIONE)\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*(.*)$/i;
 const MULTI = new Set(["TESTO","ALT","CREDITI","NOTE","SOTTOTITOLO"]);
 // voci sconosciute in maiuscolo (PAGINE:, STILE:, FORMATO PAGINA:…): si ignorano senza attaccarle al testo precedente
 const OTHER_KEY_RE = /^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(PAGINE|NUMERO DI PAGINE|STILE|TIPOLOGIA|CLASSE|ORDINE DI SCUOLA|ARGOMENTO|SCOPO|PERSONAGGIO|PERSONAGGI|PROTAGONISTA|AMBIENTAZIONE|SCENA|INQUADRATURA|PROMPT|VERSIONE|FONTE|FONTI|FORMATO PAGINA|DIMENSIONI)\s*(?:\*\*)?\s*[:：]\s*(.*)$/i;
@@ -504,6 +564,7 @@ function keyCanon(k){
   if (k === "ETA") return "LETTORI";
   if (k === "TESTO MAIUSCOLO") return "MAIUSCOLO";
   if (k === "TAVOLA") return "IMMAGINE";
+  if (k === "IMPAGINAZIONE") return "LAYOUT";
   if (k === "TESTO ALTERNATIVO" || k === "DESCRIZIONE") return "ALT";
   return k;
 }
@@ -563,6 +624,13 @@ function parseCodice(raw){
       const key = keyCanon(m[1]);
       const val = m[2].replace(/\*\*\s*$/, "").trim();
       lastKey = MULTI.has(key) ? key : null;
+      if (key === "LAYOUT") {
+        const lv = normLayout(cleanVal(val));
+        if (!lv) warnings.push("Layout non riconosciuto: «" + cleanVal(val) + "». Uso quello del libro.");
+        else if (!sec || sec.type === "libro") b.layout = lv;
+        else if (sec.type === "page") sec.page.layout = lv;
+        continue;
+      }
       if (["TITOLO","AUTORE","LETTORI","FORMATO","LINGUA","MAIUSCOLO","CARATTERE"].includes(key) || (key === "SOTTOTITOLO") || (key === "CREDITI")) {
         bookKey(key, val, false); lastTarget = "book";
         continue;
@@ -628,10 +696,12 @@ function toCodice(b){
   if (b.readers) L.push("LETTORI: " + b.readers);
   L.push("LINGUA: " + b.lang);
   L.push("MAIUSCOLO: " + (b.upper ? "sì" : "no"));
+  if (b.layout && b.layout !== "classico") L.push("LAYOUT: " + b.layout);
   b.pages.forEach(p => {
     L.push("");
     L.push(p.kind === "cover" ? "=== COPERTINA ===" : "=== PAGINA " + p.num + " ===");
     L.push("IMMAGINE: " + (p.imageKey || ""));
+    if (p.kind === "page" && p.layout) L.push("LAYOUT: " + p.layout);
     if (p.kind === "page") L.push("TESTO: " + (p.text || ""));
     L.push("ALT: " + (p.alt || ""));
   });
@@ -761,9 +831,15 @@ function checkBook(){
   if (!book.title.trim()) issues.push(["err", "Manca il titolo."]);
   const pages = book.pages.filter(p => p.kind === "page");
   if (!pages.length) issues.push(["err", "Il libro non ha pagine."]);
-  const noImg = book.pages.filter(p => !p.img).map(labelOf);
+  const noImg = book.pages.filter(p => !p.img && pageLayout(p) !== "solo-testo").map(labelOf);
   if (noImg.length) issues.push(["warn", "Senza tavola: " + noImg.join(", ") + "."]);
-  const noTxt = pages.filter(p => !p.text.trim()).map(labelOf);
+  const noTxt = pages.filter(p => !p.text.trim() && pageLayout(p) !== "solo-tavola").map(labelOf);
+  const muteTxt = pages.filter(p => p.text.trim() && pageLayout(p) === "solo-tavola").map(labelOf);
+  if (muteTxt.length) issues.push(["warn", "Pagina muta con testo: " + muteTxt.join(", ") + ". Con «Solo tavola» il testo non si vede e non si legge."]);
+  const bigLong = pages.filter(p => pageLayout(p) === "tavola-grande" && wordCount(p.text) > 15).map(p => labelOf(p) + " (" + wordCount(p.text) + " parole)");
+  if (bigLong.length) issues.push(["warn", "«Tavola grande» vuole una riga sola (fino a 15 parole): " + bigLong.join(", ") + "."]);
+  const bandLong = pages.filter(p => /^fascia/.test(pageLayout(p)) && wordCount(p.text) > 40).map(p => labelOf(p) + " (" + wordCount(p.text) + " parole)");
+  if (bandLong.length) issues.push(["warn", "Testo lungo per la fascia (fino a 40 parole): " + bandLong.join(", ") + ". La fascia coprirebbe troppa tavola."]);
   if (noTxt.length) issues.push(["warn", "Senza testo: " + noTxt.join(", ") + "."]);
   const noAlt = book.pages.filter(p => p.img && !p.alt.trim()).map(labelOf);
   if (noAlt.length) issues.push(["warn", "Manca la descrizione della tavola (ALT) in: " + noAlt.join(", ") + ". Serve a chi usa un lettore di schermo."]);
@@ -797,6 +873,8 @@ function refreshAll(){
   if (!book) return;
   $("#bTitle").value = book.title; $("#bSub").value = book.subtitle; $("#bAuthor").value = book.author;
   $("#bCredits").value = book.credits; $("#bUpper").checked = !!book.upper;
+  $("#bLayout").innerHTML = LAYOUTS.map(l => `<option value="${l[0]}">${esc(l[1])}${l[2] ? " (" + esc(l[2]) + ")" : ""}</option>`).join("");
+  $("#bLayout").value = book.layout || "classico";
   const sel = $("#bLang"); if (![...sel.options].some(o => o.value === book.lang)) { const o = document.createElement("option"); o.value = book.lang; o.textContent = book.lang; sel.appendChild(o); }
   sel.value = book.lang;
   renderPages();
@@ -810,7 +888,7 @@ function renderPages(){
     const isCover = p.kind === "cover";
     const wc = wordCount(p.text);
     card.innerHTML = `
-      <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : `<span>${ICON.img}<br>Tavola mancante<br><small>${esc(p.imageKey || "")}</small></span>`}
+      <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : pageLayout(p) === "solo-testo" ? `<span>Pagina<br>solo testo</span>` : `<span>${ICON.img}<br>Tavola mancante<br><small>${esc(p.imageKey || "")}</small></span>`}
         <button class="pick" type="button" aria-label="${p.img ? "Cambia" : "Carica"} la tavola della ${esc(labelOf(p))}"></button></div>
       <div>
         <div class="head">
@@ -824,7 +902,9 @@ function renderPages(){
           </div>
         </div>
         ${isCover ? `<p class="hint">Titolo, sottotitolo e autore si scrivono sopra, nei dati del libro.</p>` :
-          `<label class="f" for="t${i}">Testo della pagina</label>
+          `<label class="f" for="l${i}">Layout della pagina</label>
+           <select id="l${i}" data-lay><option value="">Come il libro: ${esc(layoutName(book.layout || "classico"))}</option>${LAYOUTS.map(l => `<option value="${l[0]}"${p.layout === l[0] ? " selected" : ""}>${esc(l[1])}</option>`).join("")}</select>
+           <label class="f" for="t${i}">Testo della pagina${pageLayout(p) === "solo-tavola" ? " (pagina muta: non si vede)" : ""}</label>
            <textarea class="t" id="t${i}" data-f="text">${esc(p.text)}</textarea>
            <div class="counter ${wc > 60 ? "long" : ""}" data-counter>${wc} parole</div>`}
         <label class="f" for="a${i}">Descrizione della tavola (testo alternativo)</label>
@@ -833,6 +913,8 @@ function renderPages(){
           ${p.img ? `<button class="btn line small" data-act="delimg" type="button">Togli la tavola</button>` : ""}</div>
       </div>`;
     card.querySelector(".pick").addEventListener("click", () => pickOne("img", i));
+    const lay = card.querySelector("[data-lay]");
+    if (lay) lay.addEventListener("change", () => { p.layout = lay.value; renderPages(); renderChecks("#check3"); scheduleSave(); });
     card.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => {
       p[ta.dataset.f] = ta.value;
       if (ta.dataset.f === "text") { const c = card.querySelector("[data-counter]"); const n = wordCount(ta.value); c.textContent = n + " parole"; c.classList.toggle("long", n > 60); }
@@ -855,6 +937,7 @@ function renderPages(){
   $(s).addEventListener("input", e => { if (book) { book[f] = e.target.value; scheduleSave(); } }));
 $("#bLang").addEventListener("change", e => { if (book) { book.lang = e.target.value; scheduleSave(); } });
 $("#bUpper").addEventListener("change", e => { if (book) { book.upper = e.target.checked; settings.upper = null; scheduleSave(); } });
+$("#bLayout").addEventListener("change", e => { if (book) { book.layout = e.target.value; renderPages(); renderChecks("#check3"); scheduleSave(); } });
 $("#btnAddPage").addEventListener("click", () => {
   if (!book) return;
   const p = newPage("page", book.pages.length);
@@ -933,14 +1016,15 @@ async function addImages(files){
     if (idx >= 0) placed.push(book.pages[idx]);
   }
   for (const it of pending) {
-    if (it.idx < 0) { const j = book.pages.findIndex(p => !p.img && !placed.includes(p)); if (j >= 0) { it.idx = j; placed.push(book.pages[j]); } }
+    if (it.idx < 0) { const j = book.pages.findIndex(p => !p.img && pageLayout(p) !== "solo-testo" && !placed.includes(p)); if (j >= 0) { it.idx = j; placed.push(book.pages[j]); } }
   }
   const left = pending.filter(it => it.idx < 0);
+  const imgSlots = book.pages.map((p, k) => k).filter(k => pageLayout(book.pages[k]) !== "solo-testo");
   if (left.length) {
     // nessuna pagina libera: se è arrivata una serie completa, propone di sostituire tutte le tavole in ordine
-    if (left.length >= book.pages.length && await askBox(`Il libro ha già tutte le tavole. Vuoi sostituirle con le ${left.length} nuove, nell'ordine in cui le hai scaricate (la prima va in copertina)?`, "Sostituisci")) {
-      left.slice(0, book.pages.length).forEach((it, k) => { it.idx = k; });
-    } else if (left.length < book.pages.length) {
+    if (left.length >= imgSlots.length && await askBox(`Il libro ha già tutte le tavole. Vuoi sostituirle con le ${left.length} nuove, nell'ordine in cui le hai scaricate (la prima va in copertina)?`, "Sostituisci")) {
+      left.slice(0, imgSlots.length).forEach((it, k) => { it.idx = imgSlots[k]; });
+    } else if (left.length < imgSlots.length) {
       showMsg("#mediaMsg", "warn", "Tutte le pagine hanno già una tavola. Per cambiarne una, tocca la sua miniatura; per cambiarle tutte, carica di nuovo l'intera serie.");
       if (left.length === pending.length) return;
     }
@@ -1064,7 +1148,8 @@ function sanitizeBook(b){
   if (!nb.pages.length || nb.pages[0].kind !== "cover") nb.pages.unshift(newPage("cover"));
   ["title","subtitle","author","readers","credits","endText"].forEach(k => nb[k] = String(nb[k] || ""));
   const ok = s => typeof s === "string" && /^data:(image|audio)\//.test(s);
-  nb.pages.forEach(p => { if (!ok(p.img)) p.img = null; if (!ok(p.audio)) p.audio = null; p.text = String(p.text || ""); p.alt = String(p.alt || ""); });
+  nb.layout = normLayout(nb.layout) || "classico";
+  nb.pages.forEach(p => { p.layout = p.kind === "page" ? normLayout(p.layout) : ""; if (!ok(p.img)) p.img = null; if (!ok(p.audio)) p.audio = null; p.text = String(p.text || ""); p.alt = String(p.alt || ""); });
   renumber(nb);
   return nb;
 }
@@ -1146,7 +1231,7 @@ function imgHTML(p){ return p.img ? `<img src="${p.img}" alt="${esc(p.alt || "")
 function buildSheet(i, view){
   const items = readerItems(); const p = items[i];
   const sheet = document.createElement("div"); sheet.className = "sheet";
-  let ratio = 0.75, inner = "", speak = "";
+  let ratio = 0.75, inner = "", speak = "", fitView = "single";
   if (p.kind === "cover") {
     inner = `<div class="pg cover">${imgHTML(p)}<div class="cover-band"><h1>${esc(book.title || "Senza titolo")}</h1>${book.subtitle ? `<p>${esc(book.subtitle)}</p>` : ""}${book.author ? `<p class="by">${esc(book.author)}</p>` : ""}</div></div>`;
     speak = [book.title, book.subtitle, book.author].filter(Boolean).join(". ");
@@ -1155,12 +1240,22 @@ function buildSheet(i, view){
     inner = `<div class="pg end"><div class="end-in"><div class="fine">${book.lang.startsWith("it") ? "Fine" : "The end"}</div>${tk ? `<div class="txt end-text">${tk.html}</div>` : ""}<p class="credits">${esc(book.credits || "")}</p><p class="made">Realizzato con EduStory · EduGem — www.edugem.it</p></div></div>`;
     speak = tk ? tk.speak : (book.lang.startsWith("it") ? "Fine." : "The end.");
   } else {
-    const tk = tokenize(p.text || ""); speak = tk.speak;
-    if (view === "spread") { ratio = 1.5; inner = `<div class="spread"><div class="pg pg-img">${imgHTML(p)}</div><div class="pg pg-text"><div class="txt">${tk.html}</div><div class="pno">${p.num}</div></div></div>`; }
-    else { ratio = 0.56; inner = `<div class="pg single"><div class="img-box">${imgHTML(p)}</div><div class="txt-box"><div class="txt">${tk.html}</div></div><div class="pno">${p.num}</div></div>`; }
+    const L = pageLayout(p);
+    const tk = tokenize(p.text || ""); speak = L === "solo-tavola" ? "" : tk.speak;
+    const txt = `<div class="txt">${tk.html}</div>`, pno = `<div class="pno">${p.num}</div>`;
+    if (view === "spread" && (L === "classico" || L === "testo-sopra")) {
+      ratio = 1.5; fitView = "spread";
+      const im = `<div class="pg pg-img">${imgHTML(p)}</div>`, tx = `<div class="pg pg-text">${txt}${pno}</div>`;
+      inner = `<div class="spread">${L === "classico" ? im + tx : tx + im}</div>`;
+    } else if (L === "testo-sopra") { ratio = 0.56; inner = `<div class="pg single tsopra"><div class="txt-box">${txt}</div><div class="img-box">${imgHTML(p)}</div>${pno}</div>`; }
+    else if (L === "fascia-sotto" || L === "fascia-sopra") { ratio = 0.75; inner = `<div class="pg fascia"><div class="img-full">${imgHTML(p)}</div>${(p.text || "").trim() ? `<div class="band${L === "fascia-sopra" ? " top" : ""}">${txt}</div>` : ""}${pno}</div>`; }
+    else if (L === "tavola-grande") { ratio = 0.62; inner = `<div class="pg single tgrande"><div class="img-box">${imgHTML(p)}</div><div class="txt-box">${txt}</div>${pno}</div>`; }
+    else if (L === "solo-tavola") { ratio = 0.75; inner = `<div class="pg solo-img">${imgHTML(p)}${pno}</div>`; }
+    else if (L === "solo-testo") { ratio = 0.75; inner = `<div class="pg solo-txt">${txt}${pno}</div>`; }
+    else { ratio = 0.56; inner = `<div class="pg single"><div class="img-box">${imgHTML(p)}</div><div class="txt-box">${txt}</div>${pno}</div>`; }
   }
   sheet.innerHTML = inner;
-  return { sheet, ratio, speak, kind: p.kind };
+  return { sheet, ratio, speak, kind: p.kind, fitView };
 }
 function sizeBook(ratio){
   const st = $("#rStage"), bk = $("#rBook");
@@ -1176,7 +1271,12 @@ function fitText(sheet, h, view){
   const base = (view === "spread" ? h * 0.058 : h * 0.042) * sizeK;
   const end = sheet.querySelector(".end-in"); if (end) end.style.fontSize = (h * 0.034 * sizeK) + "px";
   sheet.querySelectorAll(".txt").forEach(t => {
-    const b0 = t.classList.contains("end-text") ? h * 0.036 * sizeK : base;
+    let b0 = t.classList.contains("end-text") ? h * 0.036 * sizeK : base;
+    if (view !== "spread") {
+      if (t.closest(".tgrande")) b0 = h * 0.05 * sizeK;
+      else if (t.closest(".solo-txt")) b0 = h * 0.058 * sizeK;
+      else if (t.closest(".band")) { b0 = h * 0.042 * sizeK; t.style.maxHeight = (h * 0.38) + "px"; }
+    }
     let fs = b0; t.style.fontSize = fs + "px";
     let guard = 0;
     while (t.scrollHeight > t.clientHeight + 1 && fs > b0 * 0.45 && guard++ < 40) { fs *= 0.94; t.style.fontSize = fs + "px"; }
@@ -1198,7 +1298,7 @@ function renderReader(dir){
   const anim = settings.anim && dir && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const place = () => {
     bk.innerHTML = ""; bk.appendChild(built.sheet);
-    fitText(built.sheet, h, view);
+    fitText(built.sheet, h, built.fitView);
     R.spans = Array.from(built.sheet.querySelectorAll(".w"));
     current = built;
     if (anim) { built.sheet.classList.add(dir > 0 ? "in-next" : "in-prev"); }
@@ -1212,7 +1312,7 @@ function renderReader(dir){
   const p = items[R.idx];
   $("#rInd").textContent = p.kind === "cover" ? "Copertina" : p.kind === "end" ? "Fine" : `${p.num} / ${items.length - 2}`;
   $("#rPrev").disabled = R.idx === 0; $("#rNext").disabled = R.idx === items.length - 1;
-  $("#rLive").textContent = (p.kind === "cover" ? "Copertina. " : p.kind === "end" ? "Ultima pagina. " : `Pagina ${p.num}. `) + (p.kind === "page" ? (p.alt ? "Illustrazione: " + p.alt + ". " : "") + p.text : "");
+  $("#rLive").textContent = (p.kind === "cover" ? "Copertina. " : p.kind === "end" ? "Ultima pagina. " : `Pagina ${p.num}. `) + (p.kind === "page" ? (p.alt ? "Illustrazione: " + p.alt + ". " : "") + (pageLayout(p) === "solo-tavola" ? "" : p.text) : "");
 }
 function go(delta, keepReading){
   const items = readerItems();
@@ -1245,6 +1345,7 @@ function speakCurrent(onDone){
   const items = readerItems(); const p = items[R.idx];
   const text = current ? current.speak : "";
   const finish = () => { clearHl(); if (onDone) onDone(); };
+  if (p.kind === "page" && pageLayout(p) === "solo-tavola" && !(p.audio && settings.useAudio)) { setTimeout(finish, R.all ? 5000 : 300); return; }
   if (p.audio && settings.useAudio) {
     const a = new Audio(p.audio); R.audio = a;
     a.onended = () => { if (R.audio === a) { R.audio = null; finish(); } };
@@ -1393,11 +1494,15 @@ function exportHtml(){
 function staticBookHtml(){
   // copia del libro in HTML semplice: si vede anche dove JavaScript non parte (anteprime, File di iPad); il lettore la nasconde
   const up = book.upper ? "text-transform:uppercase;" : "";
-  const pg = (img, alt, inner, i) => `<section style="max-width:720px;margin:0 auto 28px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15)">${img ? `<img id="sb-img-${i}" src="${img}" alt="${esc(alt || "")}" style="width:100%;display:block">` : ""}<div style="padding:16px 22px;font:22px/1.5 Verdana,Arial,sans-serif;${up}">${inner}</div></section>`;
+  const pg = (img, alt, inner, i, mode) => {
+    const im = img ? `<img id="sb-img-${i}" src="${img}" alt="${esc(alt || "")}" style="width:100%;display:${mode === "solo-testo" ? "none" : "block"}">` : "";
+    const tx = `<div style="padding:16px 22px;font:22px/1.5 Verdana,Arial,sans-serif;${up}">${inner}</div>`;
+    return `<section style="max-width:720px;margin:0 auto 28px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15)">${mode === "testo-sopra" || mode === "fascia-sopra" ? tx + im : im + tx}</section>`;
+  };
   let h = `<div id="static-book" style="background:#f3efe4;padding:20px 12px;font-family:Verdana,Arial,sans-serif;color:#1b2330">`;
   book.pages.forEach((p, i) => {
     if (p.kind === "cover") h += pg(p.img, p.alt, `<h1 style="margin:0;font-size:30px">${esc(book.title)}</h1>${book.subtitle ? `<p style="margin:6px 0 0">${esc(book.subtitle)}</p>` : ""}${book.author ? `<p style="margin:6px 0 0;opacity:.7;font-size:16px">${esc(book.author)}</p>` : ""}`, i);
-    else h += pg(p.img, p.alt, String(p.text || "").split(/\n+/).map(t => `<p style="margin:0 0 .5em">${esc(t)}</p>`).join("") + `<p style="text-align:right;font-size:13px;opacity:.5;margin:0">${p.num}</p>`, i);
+    else { const L = pageLayout(p); h += pg(p.img, p.alt, (L === "solo-tavola" ? "" : String(p.text || "").split(/\n+/).map(t => `<p style="margin:0 0 .5em">${esc(t)}</p>`).join("")) + `<p style="text-align:right;font-size:13px;opacity:.5;margin:0">${p.num}</p>`, i, L); }
   });
   h += pg(null, "", `<p style="font-size:28px;font-weight:700;margin:0 0 10px">${book.lang.startsWith("it") ? "Fine" : "The end"}</p>${book.endText ? `<p>${esc(book.endText)}</p>` : ""}<p style="font-size:14px;opacity:.8">${esc(book.credits || "")}</p><p style="font-size:12px;opacity:.6">Realizzato con EduStory · EduGem — www.edugem.it</p>`);
   return h + "</div>";
@@ -1418,7 +1523,15 @@ function printPageInner(p, opts){
   if (p.kind === "end") return `<div class="pend"><div><div class="fine" style="font-size:${opts.title}pt">${book.lang.startsWith("it") ? "Fine" : "The end"}</div>${book.endText ? `<p style="font-size:${opts.body * .8}pt">${esc(book.endText)}</p>` : ""}<p class="credits" style="font-size:${opts.body * .55}pt">${esc(book.credits || "")}</p><p class="made" style="font-size:${opts.body * .45}pt">Realizzato con EduStory · EduGem — www.edugem.it</p></div></div>`;
   if (p.kind === "blank") return "";
   const paras = String(p.text || "").split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("");
-  return `<div class="pp ${land ? "land" : ""}"><div class="pimg">${p.img ? `<img src="${p.img}" alt="">` : ""}</div><div class="ptxt"><div class="in" style="font-size:${opts.body}pt">${paras}</div></div></div><div class="pno-p">${p.num}</div>`;
+  const L = pageLayout(p), img = `<div class="pimg">${p.img ? `<img src="${p.img}" alt="">` : ""}</div>`;
+  const txt = k => `<div class="ptxt"><div class="in" style="font-size:${opts.body * (k || 1)}pt">${paras}</div></div>`;
+  const pno = `<div class="pno-p">${p.num}</div>`;
+  if (L === "testo-sopra") return `<div class="pp tsopra ${land ? "land" : ""}">${txt()}${img}</div>${pno}`;
+  if (L === "fascia-sotto" || L === "fascia-sopra") return `<div class="pf full">${img}${(p.text || "").trim() ? `<div class="ptxt band${L === "fascia-sopra" ? " top" : ""}"><div class="in" style="font-size:${opts.body}pt">${paras}</div></div>` : ""}</div>${pno}`;
+  if (L === "tavola-grande") return `<div class="pp tg">${img}${txt(1.1)}</div>${pno}`;
+  if (L === "solo-tavola") return `<div class="pf">${img}</div>${pno}`;
+  if (L === "solo-testo") return `<div class="pst">${txt(1.3)}</div>${pno}`;
+  return `<div class="pp ${land ? "land" : ""}">${img}${txt()}</div>${pno}`;
 }
 function fitPrint(root){
   root.querySelectorAll(".ptxt").forEach(box => {
