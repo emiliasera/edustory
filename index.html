@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduStory — EduApp</title>
+<meta name="description" content="EduStory, EduApp di Emilia Sera: trasforma testo e tavole illustrate in un libro da sfogliare, ascoltare, stampare e condividere.">
+<style>
+:root{
+  --ink:#1d3557; --ink-2:#2c4a73; --coral:#e2574c; --coral-d:#c8443a; --sun:#f4b942;
+  --paper:#ffffff; --cream:#fbf6e9; --line:#dfe5ee; --muted:#5b6b80; --ok:#2e8b57; --warn:#b26a00; --err:#b3261e;
+  --radius:14px; --shadow:0 6px 24px rgba(29,53,87,.12);
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--ui);color:var(--ink);background:#f3f6fa;line-height:1.5}
+[hidden]{display:none!important}
+.file-in{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);pointer-events:none}
+.ask{position:fixed;inset:0;z-index:90;background:rgba(20,30,45,.55);display:grid;place-items:center;padding:16px}
+.ask-box{background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:20px;max-width:440px;width:100%}
+.ask-box p{margin:0 0 14px;white-space:pre-line}
+.ask-box .row{justify-content:flex-end;margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--ink-2)}
+
+/* ---------- Laboratorio ---------- */
+.app-head{background:var(--ink);color:#fff;padding:18px 20px 14px}
+.app-head .wrap{max-width:1100px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 320px}
+.brand svg{flex:0 0 auto}
+.brand h1{font-size:1.45rem;margin:0;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:.92rem;opacity:.85}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid transparent;border-radius:999px;padding:9px 16px;font-weight:600;background:#fff;color:var(--ink);transition:transform .08s ease,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{background:var(--coral);color:#fff}
+.btn.primary:hover{background:var(--coral-d)}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.btn.line{background:#fff;border-color:var(--line)}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+
+.steps{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.steps .wrap{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto}
+.step-tab{flex:1 0 auto;background:none;border:0;border-bottom:4px solid transparent;padding:12px 16px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.step-tab .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-size:.85rem}
+.step-tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--coral)}
+.step-tab[aria-selected="true"] .n{background:var(--coral);color:#fff}
+
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h2{margin:0 0 6px;font-size:1.25rem}
+.panel h3{margin:18px 0 6px;font-size:1.05rem}
+.lead{margin:0 0 14px;color:var(--muted)}
+label.f{display:block;font-weight:600;margin:10px 0 4px;font-size:.95rem}
+.hint{font-size:.86rem;color:var(--muted);margin:2px 0 0}
+input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}
+textarea{resize:vertical}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--ink-2);outline:none;box-shadow:0 0 0 3px rgba(44,74,115,.15)}
+#codice{min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+details.help{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:14px;background:#fafcff}
+details.help summary{cursor:pointer;font-weight:600}
+details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f3f6fa;border-radius:8px;padding:10px;overflow:auto}
+.msg{border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:.95rem}
+.msg.ok{background:#e9f6ef;color:#1d5e3a}
+.msg.warn{background:#fff4e0;color:#7a4a00}
+.msg.err{background:#fdecea;color:#8c1d16}
+.msg ul{margin:6px 0 0;padding-left:20px}
+
+.resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff8e6;border:1px solid #f1d9a0;border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.resume p{margin:0;flex:1 1 240px}
+
+.drop{border:2.5px dashed #b8c4d6;border-radius:14px;padding:18px;text-align:center;background:#f8fafd;transition:background .15s,border-color .15s}
+.drop.over{background:#eef5ff;border-color:var(--ink-2)}
+.drop p{margin:4px 0}
+.drop .big{font-weight:700;font-size:1.05rem}
+
+.pages{display:grid;gap:14px;margin-top:16px}
+.pcard{display:grid;grid-template-columns:150px 1fr;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+@media (max-width:600px){.pcard{grid-template-columns:1fr}}
+.pcard .thumb{position:relative;width:150px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--cream);border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:.82rem;color:var(--muted)}
+@media (max-width:600px){.pcard .thumb{width:100%;max-width:240px}}
+.pcard .thumb img{width:100%;height:100%;object-fit:contain;background:var(--cream)}
+.pcard .thumb button.pick{position:absolute;inset:0;background:transparent;border:0}
+.pcard .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pcard .tag{font-weight:700}
+.pcard .tag small{font-weight:600;color:var(--muted);margin-left:6px}
+.pcard .tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;display:inline-grid;place-items:center}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:#f3f6fa}
+.pcard textarea.t{min-height:84px;font-size:1rem}
+.pcard textarea.a{min-height:52px;font-size:.92rem}
+.counter{font-size:.8rem;color:var(--muted);text-align:right}
+.counter.long{color:var(--warn);font-weight:600}
+.audio-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.9rem}
+.audio-row audio{height:34px;max-width:240px}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef2f8;color:var(--ink-2)}
+.badge.ok{background:#e3f4ea;color:#1d5e3a}
+.badge.miss{background:#fdecea;color:#8c1d16}
+
+.export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.xcard{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.xcard h3{margin:0;font-size:1.05rem}
+.xcard p{margin:0;font-size:.92rem;color:var(--muted);flex:1}
+.check li{margin:4px 0}
+
+.app-foot{text-align:center;color:var(--muted);font-size:.88rem;padding:10px 16px 30px}
+
+/* ---------- Lettore ---------- */
+.reader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#2a3446;color:#fff}
+.reader.solo{position:fixed}
+.r-top{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:52px}
+.r-title{flex:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;min-width:46px;height:46px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.r-btn:hover{background:rgba(255,255,255,.2)}
+.r-btn svg{width:22px;height:22px}
+.r-btn.play{background:var(--coral);border-color:var(--coral)}
+.r-btn.play:hover{background:var(--coral-d)}
+.r-btn[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#1d1d1d}
+.r-btn[disabled]{opacity:.35;cursor:not-allowed}
+.r-stage{flex:1;display:grid;place-items:center;padding:6px 12px;min-height:0;position:relative;touch-action:pan-y}
+.r-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px 12px;flex-wrap:wrap}
+.r-ind{min-width:84px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.r-panel{position:absolute;right:12px;top:60px;z-index:5;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:16px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:auto}
+.r-panel h2{font-size:1.05rem;margin:0 0 6px}
+.r-panel label.f{margin-top:12px}
+.r-panel .chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.95rem}
+.r-panel .chk input{margin-top:4px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:7px 6px;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.r-note{font-size:.82rem;color:var(--muted);margin-top:6px}
+
+/* libro */
+.book{position:relative;perspective:1600px}
+.book .sheet{position:absolute;inset:0;transform-origin:center center}
+.pg{position:relative;width:100%;height:100%;background:var(--pg-bg,#fff);color:var(--pg-ink,#1b2330);overflow:hidden;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.spread{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.spread .pg{border-radius:0;box-shadow:none}
+.spread .pg-img{border-right:1px solid rgba(0,0,0,.08)}
+.spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:36px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.10) 45%,rgba(0,0,0,.16) 50%,rgba(0,0,0,.10) 55%,rgba(0,0,0,0));pointer-events:none}
+.pg-img img,.single .img-box img,.cover img{width:100%;height:100%;object-fit:contain;display:block;background:var(--pg-bg,#fff)}
+.pg-text{display:flex;align-items:center;justify-content:center}
+.txt{width:100%;max-height:100%;overflow:hidden;padding:9% 9%;font-family:var(--book-font);letter-spacing:var(--book-ls,0);word-spacing:var(--book-ws,0);line-height:var(--book-lh,1.45)}
+.txt p{margin:0 0 .55em}
+.txt p:last-child{margin-bottom:0}
+.upper .txt,.upper .cover-band h1{text-transform:uppercase}
+.w{border-radius:.2em;transition:background .12s;padding:0 .04em}
+.w.hl{background:var(--hl,#ffe27a);color:#111;box-shadow:0 0 0 .08em var(--hl,#ffe27a)}
+.pno{position:absolute;bottom:2.2%;right:4%;font-size:clamp(11px,1.6vmin,16px);opacity:.55;font-family:var(--ui)}
+.single{display:grid;grid-template-rows:62% 38%}
+.single .img-box{min-height:0}
+.single .txt-box{min-height:0;display:flex;align-items:center;border-top:1px solid rgba(0,0,0,.06)}
+.single .txt{padding:4% 7% 7%}
+.cover{display:grid;grid-template-rows:73% 27%}
+.cover img,.cover .missing{min-height:0}
+.cover .cover-band{display:flex;flex-direction:column;justify-content:center;padding:2% 7% 4%;text-align:center;min-height:0;overflow:hidden}
+.cover .cover-band h1{margin:0;font-family:var(--book-font);font-size:var(--title-fs,2.4em);line-height:1.1}
+.cover .cover-band p{margin:.25em 0 0;font-family:var(--book-font)}
+.cover .cover-band .by{opacity:.75;font-size:.85em}
+.end{display:flex;align-items:center;justify-content:center;text-align:center}
+.end .end-in{height:100%;width:100%;padding:9%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:var(--book-font);min-height:0}
+.end .fine{font-size:2.6em;font-weight:700;margin-bottom:.35em;flex:0 0 auto}
+.end .txt.end-text{padding:0;max-height:52%;flex:0 1 auto;margin-bottom:.8em;text-align:center}
+.end .credits{font-size:.8em;opacity:.85;white-space:pre-line;margin:0;flex:0 0 auto}
+.end .made{font-size:.65em;opacity:.6;margin-top:1.4em;font-family:var(--ui);flex:0 0 auto}
+.missing{display:grid;place-items:center;width:100%;height:100%;color:#8a95a5;font-family:var(--ui);font-size:.9em;background:repeating-linear-gradient(45deg,#f4f6f9,#f4f6f9 12px,#eceff4 12px,#eceff4 24px)}
+.swatch-bianco{--pg-bg:#ffffff;--pg-ink:#1b2330}
+.swatch-crema{--pg-bg:#fbf6e9;--pg-ink:#1b2330}
+.swatch-scuro{--pg-bg:#1e2430;--pg-ink:#f5f1e6;--hl:#7a5c00}
+.swatch-scuro .w.hl{color:#fff}
+.font-standard{--book-font:"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif;--book-ls:0;--book-ws:0;--book-lh:1.45}
+.font-alta{--book-font:Verdana,Tahoma,"DejaVu Sans",sans-serif;--book-ls:.05em;--book-ws:.12em;--book-lh:1.7}
+@media (max-width:520px){
+  .r-bar{gap:6px;flex-wrap:nowrap}
+  .r-bar .r-btn span{display:none}
+  .r-bar .r-btn{min-width:48px;padding:0 10px}
+  .r-ind{min-width:64px;font-size:.92rem}
+  .r-title{font-size:.95rem}
+}
+
+/* animazione pagina */
+@keyframes outNext{to{transform:translateX(-5%) rotateY(16deg);opacity:0}}
+@keyframes inNext{from{transform:translateX(5%) rotateY(-16deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes outPrev{to{transform:translateX(5%) rotateY(-16deg);opacity:0}}
+@keyframes inPrev{from{transform:translateX(-5%) rotateY(16deg);opacity:0}to{transform:none;opacity:1}}
+.sheet.out-next{animation:outNext .18s ease-in forwards}
+.sheet.in-next{animation:inNext .24s ease-out}
+.sheet.out-prev{animation:outPrev .18s ease-in forwards}
+.sheet.in-prev{animation:inPrev .24s ease-out}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none!important}}
+
+/* ---------- Stampa ---------- */
+#print-root{position:absolute;left:-20000px;top:0;visibility:hidden}
+.ps{background:#fff;color:#1b2330;overflow:hidden;position:relative;break-after:page;page-break-after:always}
+.ps:last-child{break-after:auto;page-break-after:auto}
+.ps.a4{width:210mm;height:296.5mm;padding:12mm}
+.ps.a4l{width:297mm;height:209.5mm;padding:12mm}
+.ps.bk{width:297mm;height:209.5mm;display:grid;grid-template-columns:1fr 1fr}
+.ph{position:relative;width:100%;height:100%;overflow:hidden}
+.bk .ph{padding:9mm 10mm}
+.bk .ph + .ph{border-left:.2mm dashed #d0d6df}
+.pp{display:grid;grid-template-rows:64% 36%;height:100%}
+.pp.land{grid-template-rows:none;grid-template-columns:58% 42%}
+.pp .pimg{min-height:0;min-width:0}
+.pp .pimg img{width:100%;height:100%;object-fit:contain}
+.pp .ptxt{min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pp .ptxt .in{width:100%;padding:4mm 3mm;font-family:var(--book-font);line-height:var(--book-lh);letter-spacing:var(--book-ls);word-spacing:var(--book-ws);text-align:left}
+.pp .ptxt .in p{margin:0 0 .5em}
+.pcov{display:grid;grid-template-rows:74% 26%;height:100%;text-align:center}
+.pcov .pimg img{width:100%;height:100%;object-fit:contain}
+.pcov h1{font-family:var(--book-font);margin:4mm 0 0;line-height:1.1}
+.pcov p{font-family:var(--book-font);margin:2mm 0 0}
+.pend{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;font-family:var(--book-font)}
+.pend .fine{font-weight:700}
+.pend .credits{white-space:pre-line;opacity:.85}
+.pend .made{font-family:var(--ui);opacity:.6;margin-top:6mm}
+.pno-p{position:absolute;bottom:3mm;right:5mm;font-family:var(--ui);font-size:9pt;color:#777}
+@media print{
+  body{background:#fff}
+  body.printing > *:not(#print-root){display:none!important}
+  body.printing #print-root{position:static;left:auto;visibility:visible}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LABORATORIO ================= -->
+<div id="app">
+  <header class="app-head">
+    <div class="wrap">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="27" height="44" rx="4" fill="#fbf6e9"/><rect x="33" y="10" width="27" height="44" rx="4" fill="#fff"/><path d="M32 12v42" stroke="#e2574c" stroke-width="3"/><circle cx="17" cy="27" r="7" fill="#f4b942"/><path d="M8 46l8-9 6 6 5-5 4 8z" fill="#7cc8f2"/><path d="M38 22h17M38 29h17M38 36h12" stroke="#1d3557" stroke-width="3" stroke-linecap="round"/></svg>
+        <div>
+          <h1>EduStory</h1>
+          <p>EduApp · trasforma testo e tavole in un libro da sfogliare, ascoltare e stampare</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost small" id="btnApri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg>Apri un libro salvato</button>
+        <button class="btn ghost small" id="btnEsempio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Prova l'esempio</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Passaggi">
+    <div class="wrap" role="tablist">
+      <button class="step-tab" role="tab" data-step="1" aria-selected="true"><span class="n">1</span>Codice del libro</button>
+      <button class="step-tab" role="tab" data-step="2" aria-selected="false"><span class="n">2</span>Pagine e tavole</button>
+      <button class="step-tab" role="tab" data-step="3" aria-selected="false"><span class="n">3</span>Leggi e ascolta</button>
+      <button class="step-tab" role="tab" data-step="4" aria-selected="false"><span class="n">4</span>Salva e stampa</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="resume" id="resume" hidden>
+      <p id="resumeText"></p>
+      <button class="btn primary small" id="btnRiprendi" type="button">Riprendi</button>
+      <button class="btn line small" id="btnScarta" type="button">Elimina la bozza</button>
+    </div>
+
+    <!-- PASSO 1 -->
+    <section class="panel" data-panel="1">
+      <h2>1 · Incolla il codice del libro</h2>
+      <p class="lead">Incolla qui il testo che ti ha consegnato la skill «Crea EduStory» in Gemini. Puoi anche scriverlo a mano seguendo il modello, oppure partire da un libro vuoto.</p>
+      <label class="f" for="codice">Codice del libro</label>
+      <textarea id="codice" spellcheck="false" placeholder="=== LIBRO ===&#10;TITOLO: …&#10;&#10;=== COPERTINA ===&#10;IMMAGINE: tavola-00&#10;ALT: …&#10;&#10;=== PAGINA 1 ===&#10;IMMAGINE: tavola-01&#10;TESTO: …&#10;ALT: …"></textarea>
+      <div class="row">
+        <button class="btn primary" id="btnLeggiCodice" type="button">Crea il libro dal codice</button>
+        <button class="btn line" id="btnIncolla" type="button">Incolla dagli appunti</button>
+        <button class="btn line" id="btnVuoto" type="button">Inizia da un libro vuoto</button>
+      </div>
+      <div id="codiceMsg"></div>
+      <details class="help">
+        <summary>Com'è fatto il codice del libro</summary>
+        <p class="hint">Ogni parte comincia con un titolo tra segni di uguale. Le voci si scrivono in maiuscolo seguite dai due punti. Il testo di una voce può andare su più righe. Le parole in più (asterischi, elenchi puntati, blocchi di codice) vengono ignorate.</p>
+        <pre id="modelloCodice"></pre>
+        <p class="hint">Voci del LIBRO: TITOLO, SOTTOTITOLO, AUTORE, LETTORI, LINGUA (es. italiano, inglese), MAIUSCOLO (sì/no). Voci di COPERTINA e PAGINA: IMMAGINE (nome della tavola), TESTO, ALT (descrizione per chi non vede l'immagine). Voci di FINE: TESTO, CREDITI.</p>
+      </details>
+    </section>
+
+    <!-- PASSO 2 -->
+    <section class="panel" data-panel="2" hidden>
+      <h2>2 · Pagine e tavole</h2>
+      <p class="lead">Trascina le tavole: l'app le assegna da sola alle pagine leggendo il numero nel nome del file (tavola-00 è la copertina, tavola-01 la pagina 1…). Puoi correggere il testo direttamente qui.</p>
+      <div id="noBook2" class="msg warn">Prima crea il libro al passo 1, o prova l'esempio.</div>
+      <div id="editor2" hidden>
+        <div class="grid2">
+          <div><label class="f" for="bTitle">Titolo</label><input type="text" id="bTitle"></div>
+          <div><label class="f" for="bSub">Sottotitolo (facoltativo)</label><input type="text" id="bSub"></div>
+          <div><label class="f" for="bAuthor">Autore o autori</label><input type="text" id="bAuthor" placeholder="es. Classe 2ª B con la maestra"></div>
+          <div><label class="f" for="bLang">Lingua della voce</label>
+            <select id="bLang">
+              <option value="it-IT">Italiano</option><option value="en-GB">Inglese (Regno Unito)</option><option value="en-US">Inglese (Stati Uniti)</option><option value="fr-FR">Francese</option><option value="es-ES">Spagnolo</option><option value="de-DE">Tedesco</option><option value="pt-PT">Portoghese</option><option value="ro-RO">Romeno</option><option value="uk-UA">Ucraino</option><option value="ar-SA">Arabo</option><option value="zh-CN">Cinese</option>
+            </select></div>
+        </div>
+        <label class="f" for="bCredits">Crediti (ultima pagina)</label>
+        <textarea id="bCredits" rows="2" placeholder="es. Testo: classe 2ª B. Illustrazioni generate con l'intelligenza artificiale (Gemini)."></textarea>
+        <p class="hint">Dichiarare che le illustrazioni sono generate con l'IA è una buona pratica di trasparenza (AI Act, art. 50).</p>
+        <label class="f" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="bUpper"> Testo tutto in STAMPATO MAIUSCOLO (infanzia e prima classe)</label>
+
+        <h3>Tavole</h3>
+        <div class="drop" id="dropImg" tabindex="0" role="button" aria-label="Carica le tavole: trascina qui le immagini o premi Invio per sceglierle">
+          <p class="big">Trascina qui le tavole</p>
+          <p class="hint">PNG o JPG · nomi consigliati: tavola-00 (copertina), tavola-01, tavola-02… · con altri nomi l'app segue l'ordine di download · oppure <u>clicca per sceglierle</u></p>
+        </div>
+        <input type="file" id="fileImg" accept="image/*,.heic,.heif" multiple class="file-in" tabindex="-1" aria-hidden="true">
+        <input type="file" id="fileOneImg" accept="image/*" class="file-in" tabindex="-1" aria-hidden="true">
+
+        <details class="help">
+          <summary>Audio delle pagine (facoltativo)</summary>
+          <p class="hint">Se non carichi nulla, il libro legge con la voce del dispositivo. Se preferisci una voce registrata (la tua, o generata con Google AI Studio), carica un file audio per pagina: audio-00 per la copertina, audio-01 per la pagina 1… Evita le voci degli alunni: sono dati personali.</p>
+          <div class="drop" id="dropAud" tabindex="0" role="button" aria-label="Carica gli audio delle pagine">
+            <p class="big">Trascina qui gli audio</p>
+            <p class="hint">MP3, WAV, M4A, OGG · oppure <u>clicca per sceglierli</u></p>
+          </div>
+          <input type="file" id="fileAud" accept="audio/*" multiple class="file-in" tabindex="-1" aria-hidden="true">
+          <input type="file" id="fileOneAud" accept="audio/*" class="file-in" tabindex="-1" aria-hidden="true">
+        </details>
+
+        <div id="mediaMsg"></div>
+        <div class="pages" id="pages"></div>
+        <div class="row"><button class="btn line" id="btnAddPage" type="button">+ Aggiungi una pagina</button></div>
+      </div>
+    </section>
+
+    <!-- PASSO 3 -->
+    <section class="panel" data-panel="3" hidden>
+      <h2>3 · Leggi e ascolta</h2>
+      <p class="lead">Apri il libro a tutto schermo: si sfoglia con le frecce, con la tastiera o scorrendo il dito. «Ascolta» legge la pagina, «Leggi tutto» legge il libro girando le pagine da solo.</p>
+      <div id="noBook3" class="msg warn">Prima crea il libro al passo 1, o prova l'esempio.</div>
+      <div id="check3"></div>
+      <div class="row"><button class="btn primary" id="btnApriLettore" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h8a3 3 0 013 3v12a2 2 0 00-2-2H2zM22 5h-8a3 3 0 00-3 3v12a2 2 0 012-2h9z"/></svg>Apri il libro</button></div>
+      <details class="help">
+        <summary>Suggerimenti per la lettura in classe</summary>
+        <ul class="hint">
+          <li>Alla LIM usa lo schermo intero e la vista a pagina doppia: a sinistra la tavola, a destra il testo.</li>
+          <li>Nelle impostazioni (ingranaggio) trovi voce, velocità, carattere ad alta leggibilità, dimensione del testo, sfondo crema o scuro.</li>
+          <li>L'evidenziazione delle parole dipende dalla voce scelta: con alcune voci online non compare.</li>
+          <li>Prima della lettura chiedi di osservare la copertina e fare ipotesi; durante, fermati sulle tavole; dopo, lascia raccontare la storia ai bambini.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- PASSO 4 -->
+    <section class="panel" data-panel="4" hidden>
+      <h2>4 · Salva, condividi e stampa</h2>
+      <p class="lead">Tutto resta sul tuo dispositivo: l'app non invia testi, immagini o audio a nessun server.</p>
+      <div id="noBook4" class="msg warn">Prima crea il libro al passo 1, o prova l'esempio.</div>
+      <div class="export-grid" id="export4" hidden>
+        <div class="xcard">
+          <h3>Libro da sfogliare (file HTML)</h3>
+          <p>Un unico file con testo, tavole e audio. Si apre con un doppio clic su computer, tablet e LIM, anche senza internet. Condividilo da Drive, Classroom o dal registro. Puoi riaprirlo qui per modificarlo.</p>
+          <button class="btn primary" id="btnExportHtml" type="button">Scarica il libro</button>
+        </div>
+        <div class="xcard">
+          <h3>PDF · una pagina per foglio A4</h3>
+          <p>Per proiettare, archiviare o stampare. Nella finestra di stampa scegli «Salva come PDF» oppure la stampante.</p>
+          <button class="btn line" id="btnPrintA4" type="button">Stampa o salva in PDF</button>
+        </div>
+        <div class="xcard">
+          <h3>Libretto A5 da piegare</h3>
+          <p>Le pagine vengono ordinate per un libretto: stampa fronte-retro «capovolgi sul lato corto», scala al 100%, piega a metà e pinza al centro.</p>
+          <button class="btn line" id="btnPrintBk" type="button">Stampa il libretto</button>
+        </div>
+        <div class="xcard">
+          <h3>Codice del libro (testo)</h3>
+          <p>Il testo aggiornato, nel formato del codice: per conservarlo, correggerlo o rifare le tavole con la skill.</p>
+          <div class="row" style="margin-top:0"><button class="btn line" id="btnExportTxt" type="button">Scarica il codice</button><button class="btn line" id="btnCopyTxt" type="button">Copia il codice</button></div>
+        </div>
+      </div>
+      <div id="frameNote" class="msg warn" hidden>Stai usando l'app dentro un'altra pagina: scaricare e stampare potrebbero essere bloccati. <a id="frameLink" href="#" target="_blank" rel="noopener">Apri EduStory in una scheda a sé</a>.</div>
+      <div id="check4"></div>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <p>EduApp progettata da Emilia Sera — <a href="https://www.edugem.it" target="_blank" rel="noopener">www.edugem.it</a> · Licenza CC BY-NC-SA 4.0</p>
+    <p>Nessun dato lascia il dispositivo. Non caricare foto di alunni, nomi o dati personali.</p>
+  </footer>
+  <input type="file" id="fileOpen" accept=".html,.htm,.txt,.json,text/html,text/plain,application/json" class="file-in" tabindex="-1" aria-hidden="true">
+</div>
+
+<!-- ================= LETTORE ================= -->
+<div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="r-top">
+    <div class="r-title" id="rTitle"></div>
+    <button class="r-btn" id="rSettings" type="button" aria-label="Impostazioni di lettura" aria-expanded="false" title="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+    <button class="r-btn" id="rFull" type="button" aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+    <button class="r-btn" id="rClose" type="button" aria-label="Chiudi il libro e torna al laboratorio" title="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="r-stage" id="rStage"><div class="book" id="rBook" role="region" aria-roledescription="libro" aria-label="Pagine del libro"></div></div>
+  <div class="r-bar">
+    <button class="r-btn" id="rPrev" type="button" aria-label="Pagina precedente" title="Pagina precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="r-btn play" id="rListen" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Ascolta</span></button>
+    <button class="r-btn" id="rAll" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l8 7-8 7zM13 5l8 7-8 7z"/></svg><span>Leggi tutto</span></button>
+    <div class="r-ind" id="rInd" aria-live="off"></div>
+    <button class="r-btn" id="rNext" type="button" aria-label="Pagina successiva" title="Pagina successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="r-panel" id="rPanel" hidden role="group" aria-label="Impostazioni di lettura">
+    <h2>Impostazioni di lettura</h2>
+    <label class="f" for="sVoice">Voce</label>
+    <select id="sVoice"></select>
+    <p class="r-note" id="sVoiceNote"></p>
+    <label class="f" for="sRate">Velocità: <span id="sRateVal"></span></label>
+    <input type="range" id="sRate" min="0.6" max="1.3" step="0.05" style="width:100%">
+    <div class="chk" id="sAudioWrap"><input type="checkbox" id="sAudio"><label for="sAudio">Usa gli audio registrati delle pagine</label></div>
+    <div class="chk"><input type="checkbox" id="sHl"><label for="sHl">Evidenzia le parole mentre legge</label></div>
+    <label class="f">Carattere</label>
+    <div class="seg" id="sFont"><button type="button" data-v="standard">Standard</button><button type="button" data-v="alta">Alta leggibilità</button></div>
+    <label class="f" for="sSize">Dimensione del testo</label>
+    <input type="range" id="sSize" min="1" max="5" step="1" style="width:100%">
+    <div class="chk"><input type="checkbox" id="sUpper"><label for="sUpper">STAMPATO MAIUSCOLO</label></div>
+    <label class="f">Sfondo della pagina</label>
+    <div class="seg" id="sBg"><button type="button" data-v="bianco">Bianco</button><button type="button" data-v="crema">Crema</button><button type="button" data-v="scuro">Scuro</button></div>
+    <label class="f">Vista</label>
+    <div class="seg" id="sView"><button type="button" data-v="auto">Automatica</button><button type="button" data-v="single">Una pagina</button><button type="button" data-v="spread">Doppia</button></div>
+    <div class="chk"><input type="checkbox" id="sAnim"><label for="sAnim">Animazione quando si gira pagina</label></div>
+    <div class="row"><button class="btn line small" id="sTest" type="button">Prova la voce</button><button class="btn primary small" id="sDone" type="button">Fatto</button></div>
+  </div>
+  <div class="sr-only" aria-live="polite" id="rLive"></div>
+</div>
+
+<div id="print-root" aria-hidden="true"></div>
+<div id="ask" class="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askText"><div class="ask-box"><p id="askText"></p><div class="row"><button class="btn line" id="askNo" type="button">Annulla</button><button class="btn primary" id="askYes" type="button">Continua</button></div></div></div>
+
+<script id="app-main">
+"use strict";
+/* EduStory — EduApp progettata da Emilia Sera — www.edugem.it — CC BY-NC-SA 4.0 */
+const ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const APP_VERSION = "1.4";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad2 = n => String(n).padStart(2, "0");
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+/* finestra di conferma dentro la pagina: le finestre del browser sono bloccate in molte cornici (blog, anteprime) */
+function askBox(msg, yes, no){
+  return new Promise(res => {
+    const box = $("#ask"), prev = document.activeElement;
+    $("#askText").textContent = msg; $("#askYes").textContent = yes || "Continua";
+    $("#askNo").hidden = no === false; $("#askNo").textContent = no || "Annulla";
+    box.hidden = false; $("#askYes").focus();
+    const end = v => { box.hidden = true; $("#askYes").onclick = $("#askNo").onclick = box.onkeydown = null; if (prev && prev.focus) prev.focus(); res(v); };
+    $("#askYes").onclick = () => end(true); $("#askNo").onclick = () => end(false);
+    box.onkeydown = e => { if (e.key === "Escape") end(false); };
+  });
+}
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
+
+/* ---------------- Modello del libro ---------------- */
+function newBook(){
+  return { v:1, title:"", subtitle:"", author:"", readers:"", format:"verticale", lang:"it-IT", upper:false, credits:"", endText:"", pages:[] };
+}
+function newPage(kind, num){
+  return { kind, num: num == null ? null : num, text:"", alt:"", imageKey: kind === "cover" ? "tavola-00" : (num != null ? "tavola-" + pad2(num) : ""), img:null, audio:null };
+}
+function renumber(book){
+  let n = 0;
+  book.pages.forEach(p => { if (p.kind === "page") { n++; p.num = n; } else p.num = 0; });
+}
+const LANG_MAP = { italiano:"it-IT", inglese:"en-GB", english:"en-GB", francese:"fr-FR", "français":"fr-FR", spagnolo:"es-ES", "español":"es-ES", tedesco:"de-DE", deutsch:"de-DE", portoghese:"pt-PT", rumeno:"ro-RO", romeno:"ro-RO", ucraino:"uk-UA", arabo:"ar-SA", cinese:"zh-CN" };
+function normLang(v){
+  const s = (v || "").trim().toLowerCase();
+  if (!s) return "it-IT";
+  if (LANG_MAP[s]) return LANG_MAP[s];
+  for (const k in LANG_MAP) if (s.startsWith(k)) return LANG_MAP[k];
+  const m = s.match(/^([a-z]{2})(?:[-_]([a-z]{2}))?$/);
+  if (m) return m[1] + "-" + (m[2] ? m[2].toUpperCase() : m[1].toUpperCase());
+  return "it-IT";
+}
+function cleanVal(s){
+  return String(s || "").replace(/\*\*|__/g, "").replace(/^\s*[«"“]\s*|\s*[»"”]\s*$/g, "").trim();
+}
+function tidyText(s){
+  return String(s || "").replace(/\*\*|__/g, "").split("\n").map(l => l.replace(/\s+$/,"").replace(/^\s+/,"")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* ---------------- Parser del codice ---------------- */
+const SEC_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*(?:=+|\[)?\s*(LIBRO|COPERTINA|PAGINA\s*(\d+)|FINE|ULTIMA PAGINA|QUARTA DI COPERTINA)\s*(?:=+|\])?\s*(?:\*\*)?\s*:?\s*$/i;
+const PAGE_INLINE_RE = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*PAGINA\s*(\d+)\s*(?:\*\*)?\s*[:.\-–]\s*(.+)$/i;
+const KEY_RE = /^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(TITOLO|SOTTOTITOLO|AUTRICE|AUTORE|AUTORI|LETTORI|ET[AÀ]|FORMATO|LINGUA|TESTO MAIUSCOLO|MAIUSCOLO|CARATTERE|IMMAGINE|TAVOLA|TESTO ALTERNATIVO|ALT|DESCRIZIONE|TESTO|AUDIO|CREDITI|NOTE)\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*(.*)$/i;
+const MULTI = new Set(["TESTO","ALT","CREDITI","NOTE","SOTTOTITOLO"]);
+// voci sconosciute in maiuscolo (PAGINE:, STILE:, FORMATO PAGINA:…): si ignorano senza attaccarle al testo precedente
+const OTHER_KEY_RE = /^\s*(?:[-*•]\s*)?(?:\*\*)?\s*(PAGINE|NUMERO DI PAGINE|STILE|TIPOLOGIA|CLASSE|ORDINE DI SCUOLA|ARGOMENTO|SCOPO|PERSONAGGIO|PERSONAGGI|PROTAGONISTA|AMBIENTAZIONE|SCENA|INQUADRATURA|PROMPT|VERSIONE|FONTE|FONTI|FORMATO PAGINA|DIMENSIONI)\s*(?:\*\*)?\s*[:：]\s*(.*)$/i;
+function keyCanon(k){
+  k = k.toUpperCase().replace("À","A");
+  if (k === "AUTRICE" || k === "AUTORI") return "AUTORE";
+  if (k === "ETA") return "LETTORI";
+  if (k === "TESTO MAIUSCOLO") return "MAIUSCOLO";
+  if (k === "TAVOLA") return "IMMAGINE";
+  if (k === "TESTO ALTERNATIVO" || k === "DESCRIZIONE") return "ALT";
+  return k;
+}
+function parseCodice(raw){
+  const warnings = [];
+  const text = String(raw || "").replace(/\r\n?/g, "\n").replace(/^\s*```[^\n]*$/gm, "");
+  const lines = text.split("\n");
+  const b = newBook();
+  let sec = null;           // {type, page}
+  let lastKey = null, lastTarget = null;
+  let pageOrder = 0;
+  let cover = null, endSeen = false;
+  const assign = (target, key, val, append) => {
+    const field = { TESTO:"text", ALT:"alt", IMMAGINE:"imageKey", AUDIO:"audioKey", NOTE:"note" }[key];
+    if (!field) return;
+    if (append) target[field] = (target[field] ? target[field] + "\n" : "") + val;
+    else target[field] = val;
+  };
+  const bookKey = (key, val, append) => {
+    switch (key) {
+      case "TITOLO": b.title = cleanVal(val); return true;
+      case "SOTTOTITOLO": b.subtitle = append ? (b.subtitle + " " + val).trim() : cleanVal(val); return true;
+      case "AUTORE": b.author = cleanVal(val); return true;
+      case "LETTORI": b.readers = cleanVal(val); return true;
+      case "FORMATO": { const s = val.toLowerCase(); b.format = s.includes("orizz") ? "orizzontale" : s.includes("quadr") ? "quadrato" : "verticale"; return true; }
+      case "LINGUA": b.lang = normLang(cleanVal(val)); return true;
+      case "MAIUSCOLO": b.upper = /^(s[iì]|yes|true|1|vero)/i.test(cleanVal(val)); return true;
+      case "CARATTERE": if (/maiusc|stampatello|upper/i.test(val)) b.upper = true; return true;
+      case "CREDITI": b.credits = append ? (b.credits ? b.credits + "\n" : "") + val : val; return true;
+    }
+    return false;
+  };
+  for (let raw of lines) {
+    const line = raw.replace(/\t/g, " ");
+    let m;
+    if ((m = line.match(SEC_RE))) {
+      const name = m[1].toUpperCase();
+      lastKey = null;
+      if (name === "LIBRO") sec = { type:"libro" };
+      else if (name === "COPERTINA") { cover = cover || newPage("cover"); sec = { type:"cover", page: cover }; }
+      else if (name.startsWith("PAGINA") && m[2] && parseInt(m[2], 10) === 0) { cover = cover || newPage("cover"); sec = { type:"cover", page: cover }; }
+      else if (name.startsWith("PAGINA")) {
+        pageOrder++;
+        const p = newPage("page", m[2] ? parseInt(m[2], 10) : pageOrder);
+        b.pages.push(p); sec = { type:"page", page:p };
+      } else { sec = { type:"end" }; endSeen = true; }
+      continue;
+    }
+    if ((m = line.match(PAGE_INLINE_RE)) && !KEY_RE.test(line)) {
+      pageOrder++;
+      const p = newPage("page", parseInt(m[1], 10));
+      p.text = m[2].trim();
+      b.pages.push(p); sec = { type:"page", page:p }; lastKey = "TESTO"; lastTarget = p;
+      continue;
+    }
+    if ((m = line.match(KEY_RE))) {
+      const key = keyCanon(m[1]);
+      const val = m[2].replace(/\*\*\s*$/, "").trim();
+      lastKey = MULTI.has(key) ? key : null;
+      if (["TITOLO","AUTORE","LETTORI","FORMATO","LINGUA","MAIUSCOLO","CARATTERE"].includes(key) || (key === "SOTTOTITOLO") || (key === "CREDITI")) {
+        bookKey(key, val, false); lastTarget = "book";
+        continue;
+      }
+      if (!sec || sec.type === "libro") {
+        // voce di pagina fuori sezione: crea una pagina
+        if (key === "TESTO" || key === "IMMAGINE" || key === "ALT") {
+          pageOrder++; const p = newPage("page", pageOrder); b.pages.push(p); sec = { type:"page", page:p };
+        } else continue;
+      }
+      if (sec.type === "end") {
+        if (key === "TESTO") { b.endText = val; lastTarget = "end"; }
+        continue;
+      }
+      assign(sec.page, key, val, false); lastTarget = sec.page;
+      continue;
+    }
+    if ((m = line.match(OTHER_KEY_RE))) { lastKey = null; continue; }
+    // riga di continuazione
+    if (!line.trim()) {
+      if (lastKey === "TESTO" && lastTarget && lastTarget !== "book" && lastTarget !== "end") lastTarget.text += "\n";
+      continue;
+    }
+    const val = line.trim().replace(/^[-*•]\s+/, "");
+    if (lastKey && lastTarget) {
+      if (lastTarget === "book") bookKey(lastKey, val, true);
+      else if (lastTarget === "end") b.endText += "\n" + val;
+      else assign(lastTarget, lastKey, val, true);
+    } else if (sec && sec.type === "page" && !sec.page.text) {
+      sec.page.text = val; lastKey = "TESTO"; lastTarget = sec.page;
+    }
+  }
+  if (!cover) { cover = newPage("cover"); if (b.pages.length) warnings.push("Non ho trovato la COPERTINA: l'ho aggiunta io (tavola-00)."); }
+  b.pages.unshift(cover);
+  b.pages.forEach(p => { p.text = tidyText(p.text); p.alt = tidyText(p.alt).replace(/\n+/g, " "); p.imageKey = cleanVal(p.imageKey).replace(/\.(png|jpe?g|webp|gif)$/i, ""); delete p.note; });
+  b.credits = tidyText(b.credits); b.endText = tidyText(b.endText); b.subtitle = tidyText(b.subtitle).replace(/\n+/g, " ");
+  // numerazione e chiavi tavola
+  let n = 0;
+  b.pages.forEach(p => {
+    if (p.kind === "page") { n++; if (!p.imageKey) p.imageKey = "tavola-" + pad2(p.num || n); }
+  });
+  const keys = b.pages.map(p => (p.imageKey || "").toLowerCase());
+  const dupKeys = keys.filter((k, i) => k && keys.indexOf(k) !== i);
+  if (dupKeys.length || keys.some(k => !k)) {
+    const rip = b.pages.filter((p, i) => keys.indexOf(keys[i]) !== i).map(labelOfRaw);
+    if (rip.length) warnings.push("Alcune pagine indicavano la stessa tavola (" + rip.join(", ") + "): ho dato a ogni pagina la sua tavola, da tavola-00 a tavola-" + pad2(b.pages.length - 1) + ". Carica le tavole nell'ordine delle pagine.");
+    b.pages.forEach((p, i) => { p.imageKey = "tavola-" + pad2(i); });
+  }
+  const pageNums = b.pages.filter(p => p.kind === "page").map(p => p.num);
+  const dup = pageNums.filter((x, i) => pageNums.indexOf(x) !== i);
+  if (dup.length) warnings.push("Numeri di pagina ripetuti (" + [...new Set(dup)].join(", ") + "): ho tenuto l'ordine in cui compaiono.");
+  renumber(b);
+  return { book: b, warnings };
+}
+
+function labelOfRaw(p){ return p.kind === "cover" ? "copertina" : "pagina " + p.num; }
+function toCodice(b){
+  const L = [];
+  L.push("=== LIBRO ===");
+  L.push("TITOLO: " + (b.title || ""));
+  if (b.subtitle) L.push("SOTTOTITOLO: " + b.subtitle);
+  if (b.author) L.push("AUTORE: " + b.author);
+  if (b.readers) L.push("LETTORI: " + b.readers);
+  L.push("LINGUA: " + b.lang);
+  L.push("MAIUSCOLO: " + (b.upper ? "sì" : "no"));
+  b.pages.forEach(p => {
+    L.push("");
+    L.push(p.kind === "cover" ? "=== COPERTINA ===" : "=== PAGINA " + p.num + " ===");
+    L.push("IMMAGINE: " + (p.imageKey || ""));
+    if (p.kind === "page") L.push("TESTO: " + (p.text || ""));
+    L.push("ALT: " + (p.alt || ""));
+  });
+  L.push(""); L.push("=== FINE ===");
+  if (b.endText) L.push("TESTO: " + b.endText);
+  L.push("CREDITI: " + (b.credits || ""));
+  return L.join("\n");
+}
+
+/* ---------------- Esempio: Il viaggio di Goccia ---------------- */
+const CODICE_ESEMPIO = `=== LIBRO ===
+TITOLO: Il viaggio di Goccia
+SOTTOTITOLO: Una storia sul ciclo dell'acqua
+AUTORE: Libro di esempio di EduStory
+LETTORI: 5-7 anni
+LINGUA: italiano
+MAIUSCOLO: no
+
+=== COPERTINA ===
+IMMAGINE: tavola-00
+ALT: Goccia, una gocciolina azzurra con una sciarpa rossa, sorride sopra le onde del mare.
+
+=== PAGINA 1 ===
+IMMAGINE: tavola-01
+TESTO: Goccia vive nel mare con tante amiche.
+Il sole splende e scalda l'acqua.
+ALT: Goccia galleggia tra le onde insieme ad altre goccioline; in alto c'è un grande sole giallo.
+
+=== PAGINA 2 ===
+IMMAGINE: tavola-02
+TESTO: Goccia diventa leggera leggera e sale verso il cielo.
+Ora è vapore!
+ALT: Goccia, più chiara e quasi trasparente, sale verso l'alto tra spirali di vapore.
+
+=== PAGINA 3 ===
+IMMAGINE: tavola-03
+TESTO: In alto fa freddo.
+Goccia si stringe alle amiche e insieme formano una nuvola.
+ALT: Goccia è dentro una grande nuvola bianca, circondata da tante goccioline.
+
+=== PAGINA 4 ===
+IMMAGINE: tavola-04
+TESTO: La nuvola è pesante. Goccia cade con la pioggia e torna nel mare.
+E il viaggio ricomincia!
+ALT: Goccia scende felice insieme alla pioggia verso il mare.
+
+=== FINE ===
+TESTO: Dove andrà Goccia la prossima volta? Prova a raccontarlo tu!
+CREDITI: Esempio di EduStory. Illustrazioni segnaposto disegnate dall'app: con la skill «Crea EduStory» le tavole si generano in Gemini.`;
+
+function svgUrl(svg){ return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }
+function goccia(x, y, s, op){
+  return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${op == null ? 1 : op}">
+  <path d="M0,-112 C28,-70 72,-22 72,26 C72,72 39,102 0,102 C-39,102 -72,72 -72,26 C-72,-22 -28,-70 0,-112Z" fill="#7cc8f2" stroke="#2874a6" stroke-width="5"/>
+  <ellipse cx="-34" cy="-6" rx="10" ry="17" fill="#fff" opacity=".55" transform="rotate(18 -34 -6)"/>
+  <circle cx="-22" cy="20" r="13" fill="#17202a"/><circle cx="22" cy="20" r="13" fill="#17202a"/>
+  <circle cx="-17" cy="15" r="4.5" fill="#fff"/><circle cx="27" cy="15" r="4.5" fill="#fff"/>
+  <path d="M-18,46 Q0,62 18,46" stroke="#17202a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M-64,58 Q0,84 64,58 L60,78 Q0,104 -60,78Z" fill="#e74c3c"/>
+  <path d="M28,78 L50,124 L32,130 L18,84Z" fill="#c0392b"/></g>`;
+}
+function amica(x, y, s){ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,-112 C28,-70 72,-22 72,26 C72,72 39,102 0,102 C-39,102 -72,72 -72,26 C-72,-22 -28,-70 0,-112Z" fill="#a9dcf5" stroke="#5499c7" stroke-width="6"/><circle cx="-20" cy="20" r="11" fill="#17202a"/><circle cx="20" cy="20" r="11" fill="#17202a"/><path d="M-14,46 Q0,58 14,46" stroke="#17202a" stroke-width="6" fill="none" stroke-linecap="round"/></g>`; }
+const SEA = `<path d="M0,860 Q75,825 150,860 T300,860 T450,860 T600,860 T750,860 T900,860 V1200 H0Z" fill="#2e86c1"/><path d="M0,930 Q75,900 150,930 T300,930 T450,930 T600,930 T750,930 T900,930 V1200 H0Z" fill="#2471a3"/>`;
+const SUN = (x,y,r) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#f9d342"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${x+Math.cos(a)*(r+18)}" y1="${y+Math.sin(a)*(r+18)}" x2="${x+Math.cos(a)*(r+52)}" y2="${y+Math.sin(a)*(r+52)}" stroke="#f9d342" stroke-width="12" stroke-linecap="round"/>`;}).join("")}</g>`;
+const CLOUD = (x,y,s,f) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><circle cx="-120" cy="20" r="80"/><circle cx="-30" cy="-40" r="110"/><circle cx="90" cy="-10" r="95"/><circle cx="170" cy="40" r="65"/><rect x="-190" y="20" width="420" height="90" rx="45"/></g>`;
+function sceneSvg(i){
+  const W = 900, H = 1200;
+  const sky = ["#d6eefc","#cfe9fb","#e3f2fd","#b9c7d6","#9fb0c2"][i];
+  let body = "";
+  if (i === 0) body = SUN(720,230,95) + SEA + goccia(450,560,2.3) + `<path d="M250,520 q-30,-20 -10,-55 M660,520 q30,-20 10,-55" stroke="#2874a6" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if (i === 1) body = SUN(450,250,130) + SEA + amica(220,880,.55) + amica(690,900,.5) + amica(560,960,.4) + goccia(420,800,1.5);
+  if (i === 2) body = `<path d="M0,1000 Q75,970 150,1000 T300,1000 T450,1000 T600,1000 T750,1000 T900,1000 V1200 H0Z" fill="#2e86c1"/>` + SUN(760,180,70) +
+     [ [300,760],[600,700],[420,880],[650,900],[250,560] ].map(([x,y]) => `<path d="M${x},${y} c-30,-30 30,-60 0,-90 c-30,-30 30,-60 0,-90" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>`).join("") + goccia(450,470,1.4,.7);
+  if (i === 3) body = CLOUD(450,470,1.5,"#ffffff") + amica(230,560,.35) + amica(660,560,.35) + amica(330,360,.3) + amica(590,350,.3) + goccia(450,470,1.05) + `<path d="M0,1080 Q75,1050 150,1080 T300,1080 T450,1080 T600,1080 T750,1080 T900,1080 V1200 H0Z" fill="#2e86c1"/>`;
+  if (i === 4) body = CLOUD(450,180,1.4,"#dfe6ee") + SEA + Array.from({length:26},(_,k)=>{const x=60+((k*137)%800), y=330+((k*211)%480); return `<path d="M${x},${y} l-10,38" stroke="#5dade2" stroke-width="8" stroke-linecap="round"/>`;}).join("") + goccia(460,650,1.3);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${sky}"/>${body}</svg>`;
+}
+function loadExample(){
+  const { book } = parseCodice(CODICE_ESEMPIO);
+  book.pages.forEach((p, i) => { p.img = svgUrl(sceneSvg(i)); });
+  setBook(book, "Ecco il libro di esempio: le tavole sono segnaposto disegnati dall'app.");
+  $("#codice").value = CODICE_ESEMPIO;
+}
+
+/* ---------------- Stato e bozza ---------------- */
+let book = null;
+const DRAFT_KEY = "officina-libro-bozza";
+let saveTimer = null;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!book || SOLO) return;
+    const full = JSON.stringify(book);
+    if (!store.set(DRAFT_KEY, full)) {
+      const light = JSON.stringify(Object.assign({}, book, { pages: book.pages.map(p => Object.assign({}, p, { img:null, audio:null })), _noMedia:true }));
+      store.set(DRAFT_KEY, light);
+    }
+  }, 700);
+}
+function setBook(b, okMsg){
+  book = b;
+  if (typeof settings !== "undefined") settings.upper = null;
+  renumber(book);
+  refreshAll();
+  scheduleSave();
+  if (okMsg) showMsg("#codiceMsg", "ok", okMsg);
+  goStep(2);
+}
+
+/* ---------------- Navigazione dei passi ---------------- */
+function goStep(n){
+  $$(".step-tab").forEach(t => t.setAttribute("aria-selected", t.dataset.step == n ? "true" : "false"));
+  $$("[data-panel]").forEach(p => p.hidden = p.dataset.panel != n);
+  if (n === 3) renderChecks("#check3");
+  if (n === 4) renderChecks("#check4");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$$(".step-tab").forEach(t => t.addEventListener("click", () => goStep(+t.dataset.step)));
+
+function showMsg(sel, kind, html){ const el = $(sel); el.innerHTML = html ? `<div class="msg ${kind}">${html}</div>` : ""; }
+
+/* ---------------- Controlli di qualità ---------------- */
+function wordCount(s){ return (String(s || "").match(/[\p{L}\p{N}’']+/gu) || []).length; }
+function checkBook(){
+  const issues = [];
+  if (!book) return issues;
+  if (!book.title.trim()) issues.push(["err", "Manca il titolo."]);
+  const pages = book.pages.filter(p => p.kind === "page");
+  if (!pages.length) issues.push(["err", "Il libro non ha pagine."]);
+  const noImg = book.pages.filter(p => !p.img).map(labelOf);
+  if (noImg.length) issues.push(["warn", "Senza tavola: " + noImg.join(", ") + "."]);
+  const noTxt = pages.filter(p => !p.text.trim()).map(labelOf);
+  if (noTxt.length) issues.push(["warn", "Senza testo: " + noTxt.join(", ") + "."]);
+  const noAlt = book.pages.filter(p => p.img && !p.alt.trim()).map(labelOf);
+  if (noAlt.length) issues.push(["warn", "Manca la descrizione della tavola (ALT) in: " + noAlt.join(", ") + ". Serve a chi usa un lettore di schermo."]);
+  const long = pages.filter(p => wordCount(p.text) > 60).map(p => labelOf(p) + " (" + wordCount(p.text) + " parole)");
+  if (long.length) issues.push(["warn", "Testo lungo per un albo illustrato: " + long.join(", ") + ". Valuta di dividere la pagina."]);
+  if (!book.credits.trim()) issues.push(["warn", "Mancano i crediti: indica chi ha scritto il testo e che le illustrazioni sono generate con l'IA."]);
+  return issues;
+}
+function renderChecks(sel){
+  const has = !!book;
+  ["#noBook2","#noBook3","#noBook4"].forEach(s => $(s).hidden = has);
+  $("#editor2").hidden = !has; $("#export4").hidden = !has; $("#btnApriLettore").disabled = !has;
+  if (!has) { $(sel).innerHTML = ""; return; }
+  const iss = checkBook();
+  if (!iss.length) { $(sel).innerHTML = `<div class="msg ok">Controllo del libro: tutto in ordine (${book.pages.length - 1} pagine più la copertina).</div>`; return; }
+  const kind = iss.some(i => i[0] === "err") ? "err" : "warn";
+  $(sel).innerHTML = `<div class="msg ${kind}"><strong>Controllo del libro</strong><ul class="check">${iss.map(i => `<li>${esc(i[1])}</li>`).join("")}</ul></div>`;
+}
+function labelOf(p){ return p.kind === "cover" ? "copertina" : "pagina " + p.num; }
+
+/* ---------------- Editor delle pagine ---------------- */
+const ICON = {
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>',
+  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'
+};
+function refreshAll(){
+  renderChecks("#check3");
+  if (!book) return;
+  $("#bTitle").value = book.title; $("#bSub").value = book.subtitle; $("#bAuthor").value = book.author;
+  $("#bCredits").value = book.credits; $("#bUpper").checked = !!book.upper;
+  const sel = $("#bLang"); if (![...sel.options].some(o => o.value === book.lang)) { const o = document.createElement("option"); o.value = book.lang; o.textContent = book.lang; sel.appendChild(o); }
+  sel.value = book.lang;
+  renderPages();
+}
+function renderPages(){
+  const wrap = $("#pages");
+  wrap.innerHTML = "";
+  book.pages.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "pcard";
+    const isCover = p.kind === "cover";
+    const wc = wordCount(p.text);
+    card.innerHTML = `
+      <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : `<span>${ICON.img}<br>Tavola mancante<br><small>${esc(p.imageKey || "")}</small></span>`}
+        <button class="pick" type="button" aria-label="${p.img ? "Cambia" : "Carica"} la tavola della ${esc(labelOf(p))}"></button></div>
+      <div>
+        <div class="head">
+          <div class="tag">${isCover ? "Copertina" : "Pagina " + p.num}<small>${esc(p.imageKey || "")}</small></div>
+          <div class="tools">
+            ${p.img ? `<span class="badge ok">tavola</span>` : `<span class="badge miss">tavola</span>`}
+            ${p.audio ? `<span class="badge ok">audio</span>` : ""}
+            ${!isCover ? `<button class="icon-btn" data-act="up" type="button" aria-label="Sposta su" ${i <= 1 ? "disabled" : ""}>${ICON.up}</button>
+            <button class="icon-btn" data-act="down" type="button" aria-label="Sposta giù" ${i === book.pages.length - 1 ? "disabled" : ""}>${ICON.down}</button>
+            <button class="icon-btn" data-act="del" type="button" aria-label="Elimina la pagina">${ICON.del}</button>` : ""}
+          </div>
+        </div>
+        ${isCover ? `<p class="hint">Titolo, sottotitolo e autore si scrivono sopra, nei dati del libro.</p>` :
+          `<label class="f" for="t${i}">Testo della pagina</label>
+           <textarea class="t" id="t${i}" data-f="text">${esc(p.text)}</textarea>
+           <div class="counter ${wc > 60 ? "long" : ""}" data-counter>${wc} parole</div>`}
+        <label class="f" for="a${i}">Descrizione della tavola (testo alternativo)</label>
+        <textarea class="a" id="a${i}" data-f="alt" placeholder="Che cosa si vede nella tavola, in una frase.">${esc(p.alt)}</textarea>
+        <div class="audio-row">${p.audio ? `<audio controls preload="none" src="${p.audio}"></audio><button class="btn line small" data-act="delaud" type="button">Togli l'audio</button>` : `<button class="btn line small" data-act="addaud" type="button">${ICON.mic} Audio della pagina (facoltativo)</button>`}
+          ${p.img ? `<button class="btn line small" data-act="delimg" type="button">Togli la tavola</button>` : ""}</div>
+      </div>`;
+    card.querySelector(".pick").addEventListener("click", () => pickOne("img", i));
+    card.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => {
+      p[ta.dataset.f] = ta.value;
+      if (ta.dataset.f === "text") { const c = card.querySelector("[data-counter]"); const n = wordCount(ta.value); c.textContent = n + " parole"; c.classList.toggle("long", n > 60); }
+      scheduleSave();
+    }));
+    card.querySelectorAll("[data-act]").forEach(btn => btn.addEventListener("click", () => {
+      const a = btn.dataset.act;
+      if (a === "up" && i > 1) { [book.pages[i-1], book.pages[i]] = [book.pages[i], book.pages[i-1]]; }
+      if (a === "down" && i < book.pages.length - 1) { [book.pages[i+1], book.pages[i]] = [book.pages[i], book.pages[i+1]]; }
+      if (a === "del") { askBox("Eliminare la " + labelOf(p) + "?", "Elimina").then(ok => { if (!ok) return; book.pages.splice(i, 1); renumber(book); renderPages(); renderChecks("#check3"); scheduleSave(); }); return; }
+      if (a === "delimg") p.img = null;
+      if (a === "delaud") p.audio = null;
+      if (a === "addaud") { pickOne("aud", i); return; }
+      renumber(book); renderPages(); renderChecks("#check3"); scheduleSave();
+    }));
+    wrap.appendChild(card);
+  });
+}
+[["#bTitle","title"],["#bSub","subtitle"],["#bAuthor","author"],["#bCredits","credits"]].forEach(([s, f]) =>
+  $(s).addEventListener("input", e => { if (book) { book[f] = e.target.value; scheduleSave(); } }));
+$("#bLang").addEventListener("change", e => { if (book) { book.lang = e.target.value; scheduleSave(); } });
+$("#bUpper").addEventListener("change", e => { if (book) { book.upper = e.target.checked; settings.upper = null; scheduleSave(); } });
+$("#btnAddPage").addEventListener("click", () => {
+  if (!book) return;
+  const p = newPage("page", book.pages.length);
+  book.pages.push(p); renumber(book); p.imageKey = "tavola-" + pad2(p.num);
+  renderPages(); scheduleSave();
+  const last = $$("#pages .pcard").pop(); if (last) { last.scrollIntoView({ behavior:"smooth", block:"center" }); const t = last.querySelector("textarea.t"); if (t) t.focus(); }
+});
+
+/* ---------------- Immagini e audio ---------------- */
+function numFromName(name){
+  // si fida del numero solo se il nome è «parlante» (tavola-03, pagina 3, audio_03, 03.png):
+  // i nomi casuali dei generatori (es. Gemini_Generated_Image_k3j9…) non contano
+  const base = name.toLowerCase().replace(/\.[a-z0-9]+$/, "").trim();
+  if (/copertina|cover/.test(base)) return 0;
+  let m = base.match(/(?:tavola|tav|pagina|pag|page|immagine|image|img|audio|traccia|track|scena)[\s_.\-]*0*(\d{1,3})(?!.*\d)/);
+  if (m) return parseInt(m[1], 10);
+  m = base.match(/^0*(\d{1,3})$/);
+  return m ? parseInt(m[1], 10) : null;
+}
+function keyNum(key){ const m = String(key || "").match(/(\d+)(?!.*\d)/); return m ? parseInt(m[1], 10) : null; }
+function readAsDataURL(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); }); }
+function decodeWithImg(src){
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("decodifica")); im.src = src; });
+}
+async function loadPicture(file){
+  // 1) createImageBitmap (nessun indirizzo temporaneo: funziona anche nelle anteprime protette)
+  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch(e) {} }
+  // 2) lettura come data URL
+  try { return await decodeWithImg(await readAsDataURL(file)); } catch(e) {}
+  // 3) indirizzo temporaneo
+  const url = URL.createObjectURL(file);
+  try { return await decodeWithImg(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
+}
+async function compressImage(file){
+  let pic = null;
+  try { pic = await loadPicture(file); }
+  catch(e) { throw new Error(/\.(heic|heif)$/i.test(file.name) ? "foto HEIC" : "file rovinato o formato non leggibile"); }
+  try {
+    const MAX = 1600;
+    let w = pic.width || pic.naturalWidth, h = pic.height || pic.naturalHeight;
+    if (!w || !h) throw new Error("dimensioni");
+    const k = Math.min(1, MAX / Math.max(w, h));
+    w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.drawImage(pic, 0, 0, w, h);
+    if (pic.close) pic.close();
+    const out = c.toDataURL("image/jpeg", 0.86);
+    if (out.length < 100) throw new Error("canvas");
+    return out;
+  } catch(e) {
+    if (file.size < 12e6) return await readAsDataURL(file);
+    throw new Error("immagine troppo grande");
+  }
+}
+async function addImages(files){
+  if (!book) return;
+  // prima i file numerati, poi gli altri nell'ordine in cui sono stati scaricati (data del file)
+  files = files.filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(f.name))
+    .sort((a, b) => {
+      const na = numFromName(a.name), nb = numFromName(b.name);
+      if (na != null && nb != null) return na - nb;
+      if (na != null) return -1; if (nb != null) return 1;
+      return (a.lastModified - b.lastModified) || a.name.localeCompare(b.name, "it", { numeric:true });
+    });
+  if (!files.length) { showMsg("#mediaMsg", "warn", "Nessuna immagine riconosciuta."); return; }
+  showMsg("#mediaMsg", "ok", "Sto preparando le tavole…");
+  const placed = [], unplaced = [], errors = [];
+  const pending = [];
+  for (const f of files) {
+    const n = numFromName(f.name);
+    const base = f.name.toLowerCase().replace(/\.[a-z0-9]+$/, "").trim();
+    let idx = book.pages.findIndex(p => (p.imageKey || "").toLowerCase() === base && !placed.includes(p));
+    if (idx < 0 && n != null) idx = book.pages.findIndex(p => keyNum(p.imageKey) === n && !placed.includes(p));
+    if (idx < 0 && n != null) idx = book.pages.findIndex(p => (p.kind === "cover" ? 0 : p.num) === n && !placed.includes(p));
+    pending.push({ f, idx });
+    if (idx >= 0) placed.push(book.pages[idx]);
+  }
+  for (const it of pending) {
+    if (it.idx < 0) { const j = book.pages.findIndex(p => !p.img && !placed.includes(p)); if (j >= 0) { it.idx = j; placed.push(book.pages[j]); } }
+  }
+  const left = pending.filter(it => it.idx < 0);
+  if (left.length) {
+    // nessuna pagina libera: se è arrivata una serie completa, propone di sostituire tutte le tavole in ordine
+    if (left.length >= book.pages.length && await askBox(`Il libro ha già tutte le tavole. Vuoi sostituirle con le ${left.length} nuove, nell'ordine in cui le hai scaricate (la prima va in copertina)?`, "Sostituisci")) {
+      left.slice(0, book.pages.length).forEach((it, k) => { it.idx = k; });
+    } else if (left.length < book.pages.length) {
+      showMsg("#mediaMsg", "warn", "Tutte le pagine hanno già una tavola. Per cambiarne una, tocca la sua miniatura; per cambiarle tutte, carica di nuovo l'intera serie.");
+      if (left.length === pending.length) return;
+    }
+  }
+  for (const it of pending) {
+    try {
+      const data = await compressImage(it.f);
+      if (it.idx >= 0) book.pages[it.idx].img = data; else unplaced.push(it.f.name);
+    } catch(e) { errors.push(it.f.name + " (" + e.message + ")"); }
+  }
+  renderPages(); renderChecks("#check3"); scheduleSave();
+  const parts = [`Tavole caricate: ${pending.length - unplaced.length - errors.length}.`];
+  if (unplaced.length) parts.push(`Non ho trovato una pagina libera per: ${esc(unplaced.join(", "))}. Aggiungi una pagina e riprova.`);
+  if (errors.length) parts.push(`Non riesco a leggere: ${esc(errors.join(", "))}. Se stai usando l'app dentro un'anteprima (app di Claude, Drive, File di iPad), aprila nel browser; per le foto HEIC di iPhone e iPad usa PNG o JPG.`);
+  showMsg("#mediaMsg", unplaced.length || errors.length ? "warn" : "ok", parts.join(" "));
+}
+async function addAudios(files){
+  if (!book) return;
+  files = files.filter(f => /^audio\//.test(f.type) || /\.(mp3|wav|m4a|ogg|oga|aac|webm)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "it", { numeric:true }));
+  let ok = 0; const miss = [];
+  for (const f of files) {
+    const n = numFromName(f.name);
+    const p = n == null ? null : book.pages.find(p => (p.kind === "cover" ? 0 : p.num) === n);
+    if (!p) { miss.push(f.name); continue; }
+    try { p.audio = await readAsDataURL(f); ok++; } catch(e) { miss.push(f.name + " (non leggibile)"); }
+  }
+  settings.useAudio = true; saveSettings();
+  renderPages(); scheduleSave();
+  const total = book.pages.reduce((s, p) => s + (p.audio ? p.audio.length : 0), 0);
+  let msg = `Audio caricati: ${ok}.`;
+  if (miss.length) msg += ` Non so a quale pagina vanno: ${esc(miss.join(", "))} (usa nomi come audio-01, audio-02…).`;
+  if (total > 25e6) msg += " Attenzione: gli audio sono pesanti, il file del libro sarà grande. Meglio MP3.";
+  showMsg("#mediaMsg", miss.length ? "warn" : "ok", msg);
+}
+let pickTarget = null;
+function pickOne(kind, i){ pickTarget = i; (kind === "img" ? $("#fileOneImg") : $("#fileOneAud")).click(); }
+$("#fileOneImg").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || pickTarget == null) return;
+  try { book.pages[pickTarget].img = await compressImage(f); renderPages(); renderChecks("#check3"); scheduleSave(); }
+  catch(err){ showMsg("#mediaMsg", "err", "Non riesco a leggere questa immagine (" + esc(err.message) + "). Se stai usando l'app dentro un'anteprima, aprila nel browser."); }
+});
+$("#fileOneAud").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f || pickTarget == null) return;
+  try { book.pages[pickTarget].audio = await readAsDataURL(f); settings.useAudio = true; saveSettings(); renderPages(); scheduleSave(); }
+  catch(err){ showMsg("#mediaMsg", "err", "Non riesco a leggere questo audio. Usa MP3 o WAV."); }
+});
+function wireDrop(zoneSel, inputSel, handler){
+  const z = $(zoneSel), inp = $(inputSel);
+  z.addEventListener("click", () => inp.click());
+  z.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+  ["dragenter","dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("over"); }));
+  z.addEventListener("drop", e => handler(Array.from(e.dataTransfer.files || [])));
+  inp.addEventListener("change", e => { handler(Array.from(e.target.files || [])); e.target.value = ""; });
+}
+wireDrop("#dropImg", "#fileImg", addImages);
+wireDrop("#dropAud", "#fileAud", addAudios);
+
+/* ---------------- Passo 1 ---------------- */
+$("#modelloCodice").textContent = CODICE_ESEMPIO;
+$("#btnLeggiCodice").addEventListener("click", () => {
+  let raw = $("#codice").value;
+  if (/%0A|%20/i.test(raw) && (raw.match(/%[0-9A-F]{2}/gi) || []).length > 5) {
+    try { raw = decodeURIComponent(raw.replace(/\+/g, " ")); $("#codice").value = raw; } catch(e) {}
+  }
+  if (!raw.trim()) { showMsg("#codiceMsg", "warn", "Il riquadro è vuoto: incolla il codice del libro."); return; }
+  const { book: b, warnings } = parseCodice(raw);
+  const n = b.pages.filter(p => p.kind === "page").length;
+  if (!n && !b.title) { showMsg("#codiceMsg", "err", "Non riconosco il codice: controlla che ci siano le parti === LIBRO ===, === COPERTINA === e === PAGINA 1 ===."); return; }
+  // conserva tavole e audio già caricati se il libro esiste
+  if (book) {
+    b.pages.forEach(p => {
+      const old = book.pages.find(o => o.imageKey && o.imageKey === p.imageKey);
+      if (old) { p.img = old.img; p.audio = old.audio; }
+    });
+  }
+  const w = warnings.length ? "<ul>" + warnings.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
+  setBook(b, `Libro creato: «${esc(b.title || "senza titolo")}», ${n} pagine più la copertina.${w}`);
+});
+$("#btnIncolla").addEventListener("click", async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t && t.trim()) { $("#codice").value = t; $("#btnLeggiCodice").click(); }
+    else showMsg("#codiceMsg", "warn", "Gli appunti sono vuoti: copia il codice in Gemini con il pulsante di copia del blocco.");
+  } catch(e) { showMsg("#codiceMsg", "warn", "Il browser non permette di leggere gli appunti: tieni premuto nel riquadro e scegli Incolla."); $("#codice").focus(); }
+});
+$("#btnVuoto").addEventListener("click", async () => {
+  if (book && !(await askBox("Iniziare un libro nuovo? Il libro aperto verrà sostituito.", "Libro nuovo"))) return;
+  const b = newBook(); b.pages.push(newPage("cover"));
+  for (let k = 1; k <= 3; k++) b.pages.push(newPage("page", k));
+  setBook(b);
+  setTimeout(() => $("#bTitle").focus(), 300);
+});
+$("#btnEsempio").addEventListener("click", async () => { if (book && !(await askBox("Caricare l'esempio? Il libro aperto verrà sostituito.", "Carica l'esempio"))) return; loadExample(); });
+
+/* ---------------- Apri un libro salvato ---------------- */
+$("#btnApri").addEventListener("click", () => $("#fileOpen").click());
+$("#fileOpen").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    let b = null;
+    const m = txt.match(/<script id="book-data" type="application\/json">([\s\S]*?)<\/script>/);
+    if (m) b = resolveStaticImages(JSON.parse(m[1]), new DOMParser().parseFromString(txt, "text/html"));
+    else if (/^\s*\{/.test(txt)) b = JSON.parse(txt);
+    if (b) { b = sanitizeBook(b); setBook(b, `Libro riaperto: «${esc(b.title)}».`); $("#codice").value = toCodice(b); goStep(2); return; }
+    $("#codice").value = txt; goStep(1);
+    showMsg("#codiceMsg", "ok", "Ho incollato il testo del file: premi «Crea il libro dal codice».");
+  } catch(err) { goStep(1); showMsg("#codiceMsg", "err", "Non riesco ad aprire questo file. Scegli un libro scaricato da EduStory (.html) o un codice del libro (.txt)."); }
+});
+function resolveStaticImages(b, doc){
+  (b.pages || []).forEach(p => { if (typeof p.img === "string" && p.img.startsWith("sb:")) { const el = doc.getElementById("sb-img-" + p.img.slice(3)); p.img = el ? el.getAttribute("src") : null; } });
+  return b;
+}
+function sanitizeBook(b){
+  const nb = Object.assign(newBook(), b);
+  nb.pages = (Array.isArray(b.pages) ? b.pages : []).map(p => Object.assign(newPage(p.kind === "cover" ? "cover" : "page", p.num), p));
+  if (!nb.pages.length || nb.pages[0].kind !== "cover") nb.pages.unshift(newPage("cover"));
+  ["title","subtitle","author","readers","credits","endText"].forEach(k => nb[k] = String(nb[k] || ""));
+  const ok = s => typeof s === "string" && /^data:(image|audio)\//.test(s);
+  nb.pages.forEach(p => { if (!ok(p.img)) p.img = null; if (!ok(p.audio)) p.audio = null; p.text = String(p.text || ""); p.alt = String(p.alt || ""); });
+  renumber(nb);
+  return nb;
+}
+
+/* ---------------- Impostazioni di lettura ---------------- */
+const SET_KEY = "officina-libro-impostazioni";
+const settings = Object.assign({ voice:"", rate:0.9, useAudio:true, hl:true, font:"standard", size:3, upper:null, bg:"crema", view:"auto", anim:true }, (() => { try { return JSON.parse(store.get(SET_KEY) || "{}"); } catch(e) { return {}; } })());
+function saveSettings(){ const s = Object.assign({}, settings); delete s.upper; store.set(SET_KEY, JSON.stringify(s)); }
+settings.upper = null; // il maiuscolo segue il libro, salvo scelta nella sessione
+
+/* ---------------- Sintesi vocale ---------------- */
+const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let voices = [];
+function loadVoices(){ if (!hasTTS) return; voices = speechSynthesis.getVoices() || []; fillVoiceSelect(); }
+if (hasTTS) { loadVoices(); speechSynthesis.addEventListener ? speechSynthesis.addEventListener("voiceschanged", loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices); }
+function langVoices(){
+  const lang = (book && book.lang || "it-IT").toLowerCase(), base = lang.slice(0, 2);
+  const norm = v => (v.lang || "").replace("_", "-").toLowerCase();
+  const exact = voices.filter(v => norm(v) === lang), same = voices.filter(v => norm(v).startsWith(base) && norm(v) !== lang);
+  return exact.concat(same);
+}
+function pickVoice(){
+  const list = langVoices();
+  const chosen = list.find(v => v.name === settings.voice);
+  if (chosen) return chosen;
+  const score = v => (/natural|neural|online|google|premium|enhanced/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+  return list.slice().sort((a, b) => score(b) - score(a))[0] || null;
+}
+function fillVoiceSelect(){
+  const sel = $("#sVoice"); if (!sel) return;
+  const list = langVoices();
+  sel.innerHTML = "";
+  if (!hasTTS) { sel.innerHTML = "<option>Sintesi vocale non disponibile</option>"; sel.disabled = true; $("#sVoiceNote").textContent = "Questo browser non legge ad alta voce: prova con Chrome, Edge o Safari aggiornati."; return; }
+  if (!list.length) { sel.innerHTML = `<option value="">Voce predefinita del dispositivo</option>`; $("#sVoiceNote").textContent = "Non trovo voci per la lingua del libro: il dispositivo userà la voce predefinita. Puoi installarne una nelle impostazioni di sintesi vocale del sistema."; return; }
+  const cur = pickVoice();
+  list.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name.replace(/^Microsoft\s+/, "") + (v.localService ? "" : " · online"); if (cur && v.name === cur.name) o.selected = true; sel.appendChild(o); });
+  $("#sVoiceNote").textContent = "Le voci «online» di solito suonano più naturali ma richiedono internet e a volte non evidenziano le parole.";
+}
+
+/* ---------------- Lettore ---------------- */
+const R = { idx:0, view:"single", playing:false, all:false, audio:null, utter:null, spans:[], busy:false };
+const SOLO = !!document.getElementById("book-data");
+function readerItems(){ return book ? book.pages.concat([{ kind:"end" }]) : []; }
+function effectiveView(){
+  if (settings.view === "single" || settings.view === "spread") return settings.view;
+  const st = $("#rStage"); const w = st.clientWidth, h = st.clientHeight;
+  return (w / Math.max(h, 1)) > 1.15 ? "spread" : "single";
+}
+function applyPageClasses(el){
+  el.classList.remove("swatch-bianco","swatch-crema","swatch-scuro","font-standard","font-alta","upper");
+  el.classList.add("swatch-" + settings.bg, "font-" + settings.font);
+  const up = settings.upper == null ? !!(book && book.upper) : settings.upper;
+  if (up) el.classList.add("upper");
+}
+function tokenize(text){
+  // restituisce html con span per parola e la stringa da leggere con gli indici coerenti
+  const speak = text.replace(/\n+/g, " ");
+  const paras = text.split(/\n+/);
+  let html = "", offset = 0;
+  const lines = text.split("\n");
+  let cursor = 0;
+  paras.forEach(par => {
+    // trova l'inizio del paragrafo nella stringa "speak"
+    const start = speak.indexOf(par, cursor);
+    const base = start >= 0 ? start : cursor;
+    let inner = "";
+    const re = /([\p{L}\p{N}’'\-]+)|([^\p{L}\p{N}’'\-]+)/gu;
+    let m;
+    while ((m = re.exec(par))) {
+      if (m[1]) inner += `<span class="w" data-s="${base + m.index}" data-e="${base + m.index + m[1].length}">${esc(m[1])}</span>`;
+      else inner += esc(m[2]);
+    }
+    html += `<p>${inner}</p>`;
+    cursor = base + par.length;
+  });
+  return { html, speak };
+}
+function imgHTML(p){ return p.img ? `<img src="${p.img}" alt="${esc(p.alt || "")}">` : `<div class="missing" role="img" aria-label="Tavola mancante">Tavola mancante</div>`; }
+function buildSheet(i, view){
+  const items = readerItems(); const p = items[i];
+  const sheet = document.createElement("div"); sheet.className = "sheet";
+  let ratio = 0.75, inner = "", speak = "";
+  if (p.kind === "cover") {
+    inner = `<div class="pg cover">${imgHTML(p)}<div class="cover-band"><h1>${esc(book.title || "Senza titolo")}</h1>${book.subtitle ? `<p>${esc(book.subtitle)}</p>` : ""}${book.author ? `<p class="by">${esc(book.author)}</p>` : ""}</div></div>`;
+    speak = [book.title, book.subtitle, book.author].filter(Boolean).join(". ");
+  } else if (p.kind === "end") {
+    const tk = book.endText ? tokenize(book.endText) : null;
+    inner = `<div class="pg end"><div class="end-in"><div class="fine">${book.lang.startsWith("it") ? "Fine" : "The end"}</div>${tk ? `<div class="txt end-text">${tk.html}</div>` : ""}<p class="credits">${esc(book.credits || "")}</p><p class="made">Realizzato con EduStory · EduGem — www.edugem.it</p></div></div>`;
+    speak = tk ? tk.speak : (book.lang.startsWith("it") ? "Fine." : "The end.");
+  } else {
+    const tk = tokenize(p.text || ""); speak = tk.speak;
+    if (view === "spread") { ratio = 1.5; inner = `<div class="spread"><div class="pg pg-img">${imgHTML(p)}</div><div class="pg pg-text"><div class="txt">${tk.html}</div><div class="pno">${p.num}</div></div></div>`; }
+    else { ratio = 0.56; inner = `<div class="pg single"><div class="img-box">${imgHTML(p)}</div><div class="txt-box"><div class="txt">${tk.html}</div></div><div class="pno">${p.num}</div></div>`; }
+  }
+  sheet.innerHTML = inner;
+  return { sheet, ratio, speak, kind: p.kind };
+}
+function sizeBook(ratio){
+  const st = $("#rStage"), bk = $("#rBook");
+  const cs = getComputedStyle(st);
+  const W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+  let w = Math.min(W, H * ratio), h = w / ratio;
+  bk.style.width = Math.floor(w) + "px"; bk.style.height = Math.floor(h) + "px";
+  return { w, h };
+}
+function fitText(sheet, h, view){
+  const sizeK = [0.78, 0.9, 1, 1.18, 1.38][(settings.size || 3) - 1];
+  const base = (view === "spread" ? h * 0.058 : h * 0.042) * sizeK;
+  const end = sheet.querySelector(".end-in"); if (end) end.style.fontSize = (h * 0.034 * sizeK) + "px";
+  sheet.querySelectorAll(".txt").forEach(t => {
+    const b0 = t.classList.contains("end-text") ? h * 0.036 * sizeK : base;
+    let fs = b0; t.style.fontSize = fs + "px";
+    let guard = 0;
+    while (t.scrollHeight > t.clientHeight + 1 && fs > b0 * 0.45 && guard++ < 40) { fs *= 0.94; t.style.fontSize = fs + "px"; }
+  });
+  const band = sheet.querySelector(".cover-band");
+  if (band) {
+    let fs = h * 0.03; band.style.fontSize = fs + "px"; let g = 0;
+    while (band.scrollHeight > band.clientHeight + 1 && fs > h * 0.012 && g++ < 40) { fs *= 0.93; band.style.fontSize = fs + "px"; }
+  }
+}
+let current = null;
+function renderReader(dir){
+  const items = readerItems(); if (!items.length) return;
+  R.idx = Math.max(0, Math.min(R.idx, items.length - 1));
+  const bk = $("#rBook"); applyPageClasses(bk);
+  const view = effectiveView(); R.view = view;
+  const built = buildSheet(R.idx, view);
+  const { h } = sizeBook(built.ratio);
+  const anim = settings.anim && dir && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const place = () => {
+    bk.innerHTML = ""; bk.appendChild(built.sheet);
+    fitText(built.sheet, h, view);
+    R.spans = Array.from(built.sheet.querySelectorAll(".w"));
+    current = built;
+    if (anim) { built.sheet.classList.add(dir > 0 ? "in-next" : "in-prev"); }
+  };
+  if (anim && bk.firstElementChild) {
+    const old = bk.firstElementChild;
+    old.classList.add(dir > 0 ? "out-next" : "out-prev");
+    R.busy = true;
+    setTimeout(() => { place(); R.busy = false; }, 170);
+  } else place();
+  const p = items[R.idx];
+  $("#rInd").textContent = p.kind === "cover" ? "Copertina" : p.kind === "end" ? "Fine" : `${p.num} / ${items.length - 2}`;
+  $("#rPrev").disabled = R.idx === 0; $("#rNext").disabled = R.idx === items.length - 1;
+  $("#rLive").textContent = (p.kind === "cover" ? "Copertina. " : p.kind === "end" ? "Ultima pagina. " : `Pagina ${p.num}. `) + (p.kind === "page" ? (p.alt ? "Illustrazione: " + p.alt + ". " : "") + p.text : "");
+}
+function go(delta, keepReading){
+  const items = readerItems();
+  const n = R.idx + delta;
+  if (n < 0 || n >= items.length || R.busy) return false;
+  if (!keepReading) stopSpeech();
+  R.idx = n; renderReader(delta);
+  return true;
+}
+function clearHl(){ R.spans.forEach(s => s.classList.remove("hl")); }
+function highlightAt(ci){
+  if (!settings.hl) return;
+  let hit = null;
+  for (const s of R.spans) { const a = +s.dataset.s, e = +s.dataset.e; if (ci >= a && ci < e) { hit = s; break; } if (a >= ci && !hit) { hit = s; break; } }
+  clearHl(); if (hit) hit.classList.add("hl");
+}
+function stopSpeech(){
+  R.playing = false; R.all = false; R.utter = null;
+  if (hasTTS) { try { speechSynthesis.cancel(); } catch(e){} }
+  if (R.audio) { try { R.audio.pause(); } catch(e){} R.audio = null; }
+  clearHl(); updatePlayButtons();
+}
+function updatePlayButtons(){
+  $("#rListen").setAttribute("aria-pressed", R.playing && !R.all ? "true" : "false");
+  $("#rListen").querySelector("span").textContent = R.playing && !R.all ? "Ferma" : "Ascolta";
+  $("#rAll").setAttribute("aria-pressed", R.all ? "true" : "false");
+  $("#rAll").querySelector("span").textContent = R.all ? "Ferma" : "Leggi tutto";
+}
+function speakCurrent(onDone){
+  const items = readerItems(); const p = items[R.idx];
+  const text = current ? current.speak : "";
+  const finish = () => { clearHl(); if (onDone) onDone(); };
+  if (p.audio && settings.useAudio) {
+    const a = new Audio(p.audio); R.audio = a;
+    a.onended = () => { if (R.audio === a) { R.audio = null; finish(); } };
+    a.onerror = () => { R.audio = null; speakTTS(text, finish); };
+    a.play().catch(() => speakTTS(text, finish));
+    return;
+  }
+  speakTTS(text, finish);
+}
+function speakTTS(text, done){
+  if (!hasTTS || !text.trim()) { setTimeout(done, text.trim() ? 0 : 600); return; }
+  try { speechSynthesis.cancel(); } catch(e){}
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = book.lang; const v = pickVoice(); if (v) u.voice = v;
+  u.rate = settings.rate || 0.9; u.pitch = 1;
+  let ended = false;
+  u.onboundary = e => { if (e.name && e.name !== "word") return; highlightAt(e.charIndex); };
+  u.onend = () => { if (ended) return; ended = true; if (R.utter === u) { R.utter = null; done(); } };
+  u.onerror = e => { if (ended) return; ended = true; if (R.utter === u) { R.utter = null; if (e.error !== "interrupted" && e.error !== "canceled") done(); } };
+  R.utter = u;
+  setTimeout(() => { if (R.utter === u) speechSynthesis.speak(u); }, 60);
+}
+function listen(){
+  if (R.playing) { stopSpeech(); return; }
+  R.playing = true; R.all = false; updatePlayButtons();
+  speakCurrent(() => { R.playing = false; updatePlayButtons(); });
+}
+function readAll(){
+  if (R.all) { stopSpeech(); return; }
+  stopSpeech(); R.playing = true; R.all = true; updatePlayButtons();
+  const step = () => {
+    if (!R.all) return;
+    speakCurrent(() => {
+      if (!R.all) return;
+      setTimeout(() => {
+        if (!R.all) return;
+        if (go(1, true)) setTimeout(step, settings.anim ? 450 : 250);
+        else { R.all = false; R.playing = false; updatePlayButtons(); }
+      }, 700);
+    });
+  };
+  step();
+}
+function openReader(startIdx){
+  if (!book) return;
+  R.idx = startIdx || 0;
+  $("#reader").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#rTitle").textContent = book.title || "Libro";
+  $("#rClose").hidden = SOLO;
+  $("#sAudioWrap").hidden = !book.pages.some(p => p.audio);
+  fillVoiceSelect();
+  renderReader(0);
+  setTimeout(() => $("#rNext").focus(), 50);
+}
+function closeReader(){
+  stopSpeech(); $("#rPanel").hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $("#reader").hidden = true; document.body.style.overflow = "";
+  $("#btnApriLettore").focus();
+}
+$("#btnApriLettore").addEventListener("click", () => openReader(0));
+$("#rClose").addEventListener("click", closeReader);
+$("#rPrev").addEventListener("click", () => go(-1));
+$("#rNext").addEventListener("click", () => go(1));
+$("#rListen").addEventListener("click", listen);
+$("#rAll").addEventListener("click", readAll);
+$("#rFull").addEventListener("click", () => {
+  const el = $("#reader");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+});
+document.addEventListener("keydown", e => {
+  if ($("#reader").hidden) return;
+  if (e.target.closest && e.target.closest(".r-panel")) { if (e.key === "Escape") togglePanel(false); return; }
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+  else if (e.key === "Home") { stopSpeech(); R.idx = 0; renderReader(-1); }
+  else if (e.key === "End") { stopSpeech(); R.idx = readerItems().length - 1; renderReader(1); }
+  else if (e.key === " " && !(e.target.tagName === "BUTTON")) { e.preventDefault(); listen(); }
+  else if (e.key === "Escape" && !document.fullscreenElement && !SOLO) closeReader();
+});
+(() => { // scorrimento del dito
+  let x0 = null, y0 = null;
+  const st = $("#rStage");
+  st.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; });
+  st.addEventListener("pointerup", e => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+  });
+})();
+let resizeT = null;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!$("#reader").hidden) renderReader(0); }, 120); });
+document.addEventListener("fullscreenchange", () => setTimeout(() => { if (!$("#reader").hidden) renderReader(0); }, 80));
+
+/* pannello impostazioni */
+function togglePanel(show){
+  const pnl = $("#rPanel"); const s = show == null ? pnl.hidden : show;
+  pnl.hidden = !s; $("#rSettings").setAttribute("aria-expanded", s ? "true" : "false");
+  if (s) { syncPanel(); $("#sVoice").focus(); } else $("#rSettings").focus();
+}
+function syncPanel(){
+  fillVoiceSelect();
+  $("#sRate").value = settings.rate; $("#sRateVal").textContent = Math.round(settings.rate * 100) + "%";
+  $("#sAudio").checked = !!settings.useAudio; $("#sHl").checked = !!settings.hl; $("#sAnim").checked = !!settings.anim;
+  $("#sSize").value = settings.size;
+  $("#sUpper").checked = settings.upper == null ? !!(book && book.upper) : settings.upper;
+  [["#sFont", settings.font], ["#sBg", settings.bg], ["#sView", settings.view]].forEach(([s, v]) => $$(s + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false")));
+}
+$("#rSettings").addEventListener("click", () => togglePanel());
+$("#sDone").addEventListener("click", () => togglePanel(false));
+$("#sVoice").addEventListener("change", e => { settings.voice = e.target.value; saveSettings(); });
+$("#sRate").addEventListener("input", e => { settings.rate = +e.target.value; $("#sRateVal").textContent = Math.round(settings.rate * 100) + "%"; saveSettings(); });
+$("#sAudio").addEventListener("change", e => { settings.useAudio = e.target.checked; saveSettings(); });
+$("#sHl").addEventListener("change", e => { settings.hl = e.target.checked; if (!settings.hl) clearHl(); saveSettings(); });
+$("#sAnim").addEventListener("change", e => { settings.anim = e.target.checked; saveSettings(); });
+$("#sSize").addEventListener("input", e => { settings.size = +e.target.value; saveSettings(); renderReader(0); });
+$("#sUpper").addEventListener("change", e => { settings.upper = e.target.checked; saveSettings(); renderReader(0); });
+[["#sFont","font"],["#sBg","bg"],["#sView","view"]].forEach(([s, k]) => $$(s + " button").forEach(b => b.addEventListener("click", () => { settings[k] = b.dataset.v; saveSettings(); syncPanel(); renderReader(0); })));
+$("#sTest").addEventListener("click", () => {
+  stopSpeech();
+  speakTTS(book && book.lang.startsWith("it") ? "Ciao! Sono la voce che leggerà il libro." : "Hello! I will read the book aloud.", () => {});
+});
+
+/* ---------------- Esportazione ---------------- */
+function safeName(s){ return (String(s || "Libro").normalize("NFC").replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80)) || "Libro"; }
+function download(name, content, type){
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  showMsg("#check4", "ok", "Scaricato: «" + esc(name) + "». Lo trovi nella cartella Download (su iPad: app File › Download)." + (IN_FRAME ? " Se non vedi il file, apri l'app in una scheda a sé: dentro un'altra pagina scaricare può essere bloccato." : ""));
+}
+function exportHtml(){
+  if (!book) return;
+  const lean = Object.assign({ app:"edustory", appVersion:APP_VERSION }, book, { pages: book.pages.map((p, i) => Object.assign({}, p, { img: p.img ? "sb:" + i : null })) });
+  const data = JSON.stringify(lean).replace(/</g, "\\u003c");
+  const marker = "<scr" + "ipt id=\"app-main\">";
+  if (ORIGINAL_HTML.indexOf(marker) < 0) { askBox("Esportazione non riuscita: struttura dell'app non riconosciuta.", "Chiudi", false); return; }
+  let html = ORIGINAL_HTML.replace('<div id="app">', '<div id="app" hidden>');
+  html = html.replace(marker, () => staticBookHtml() + "\n<scr" + "ipt id=\"book-data\" type=\"application/json\">" + data + "</scr" + "ipt>\n" + marker);
+  download(safeName(book.title) + ".html", html, "text/html;charset=utf-8");
+}
+function staticBookHtml(){
+  // copia del libro in HTML semplice: si vede anche dove JavaScript non parte (anteprime, File di iPad); il lettore la nasconde
+  const up = book.upper ? "text-transform:uppercase;" : "";
+  const pg = (img, alt, inner, i) => `<section style="max-width:720px;margin:0 auto 28px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15)">${img ? `<img id="sb-img-${i}" src="${img}" alt="${esc(alt || "")}" style="width:100%;display:block">` : ""}<div style="padding:16px 22px;font:22px/1.5 Verdana,Arial,sans-serif;${up}">${inner}</div></section>`;
+  let h = `<div id="static-book" style="background:#f3efe4;padding:20px 12px;font-family:Verdana,Arial,sans-serif;color:#1b2330">`;
+  book.pages.forEach((p, i) => {
+    if (p.kind === "cover") h += pg(p.img, p.alt, `<h1 style="margin:0;font-size:30px">${esc(book.title)}</h1>${book.subtitle ? `<p style="margin:6px 0 0">${esc(book.subtitle)}</p>` : ""}${book.author ? `<p style="margin:6px 0 0;opacity:.7;font-size:16px">${esc(book.author)}</p>` : ""}`, i);
+    else h += pg(p.img, p.alt, String(p.text || "").split(/\n+/).map(t => `<p style="margin:0 0 .5em">${esc(t)}</p>`).join("") + `<p style="text-align:right;font-size:13px;opacity:.5;margin:0">${p.num}</p>`, i);
+  });
+  h += pg(null, "", `<p style="font-size:28px;font-weight:700;margin:0 0 10px">${book.lang.startsWith("it") ? "Fine" : "The end"}</p>${book.endText ? `<p>${esc(book.endText)}</p>` : ""}<p style="font-size:14px;opacity:.8">${esc(book.credits || "")}</p><p style="font-size:12px;opacity:.6">Realizzato con EduStory · EduGem — www.edugem.it</p>`);
+  return h + "</div>";
+}
+$("#btnExportHtml").addEventListener("click", exportHtml);
+$("#btnCopyTxt").addEventListener("click", async () => {
+  if (!book) return;
+  try { await navigator.clipboard.writeText(toCodice(book)); showMsg("#check4", "ok", "Codice del libro copiato negli appunti."); }
+  catch(e) { showMsg("#check4", "warn", "Il browser non permette di copiare: usa «Scarica il codice»."); }
+});
+if (IN_FRAME) { $("#frameNote").hidden = false; try { $("#frameLink").href = location.href.split("#")[0]; } catch(e) {} }
+$("#btnExportTxt").addEventListener("click", () => { if (book) download(safeName(book.title) + " - codice.txt", toCodice(book), "text/plain;charset=utf-8"); });
+
+/* stampa */
+function printPageInner(p, opts){
+  const land = opts.land;
+  if (p.kind === "cover") return `<div class="pcov"><div class="pimg">${p.img ? `<img src="${p.img}" alt="">` : ""}</div><div><h1 style="font-size:${opts.title}pt">${esc(book.title)}</h1>${book.subtitle ? `<p style="font-size:${opts.body * .8}pt">${esc(book.subtitle)}</p>` : ""}${book.author ? `<p style="font-size:${opts.body * .65}pt;opacity:.75">${esc(book.author)}</p>` : ""}</div></div>`;
+  if (p.kind === "end") return `<div class="pend"><div><div class="fine" style="font-size:${opts.title}pt">${book.lang.startsWith("it") ? "Fine" : "The end"}</div>${book.endText ? `<p style="font-size:${opts.body * .8}pt">${esc(book.endText)}</p>` : ""}<p class="credits" style="font-size:${opts.body * .55}pt">${esc(book.credits || "")}</p><p class="made" style="font-size:${opts.body * .45}pt">Realizzato con EduStory · EduGem — www.edugem.it</p></div></div>`;
+  if (p.kind === "blank") return "";
+  const paras = String(p.text || "").split(/\n+/).map(t => `<p>${esc(t)}</p>`).join("");
+  return `<div class="pp ${land ? "land" : ""}"><div class="pimg">${p.img ? `<img src="${p.img}" alt="">` : ""}</div><div class="ptxt"><div class="in" style="font-size:${opts.body}pt">${paras}</div></div></div><div class="pno-p">${p.num}</div>`;
+}
+function fitPrint(root){
+  root.querySelectorAll(".ptxt").forEach(box => {
+    const inn = box.querySelector(".in"); if (!inn) return;
+    let fs = parseFloat(inn.style.fontSize); let g = 0;
+    while (inn.scrollHeight > box.clientHeight + 1 && fs > 8 && g++ < 40) { fs *= 0.94; inn.style.fontSize = fs + "pt"; }
+  });
+}
+function doPrint(mode){
+  if (!book) return;
+  const root = $("#print-root"); root.innerHTML = "";
+  applyPageClasses(root); root.classList.remove("swatch-scuro","swatch-crema"); root.classList.add("swatch-bianco");
+  const items = book.pages.concat([{ kind:"end" }]);
+  const land = book.format === "orizzontale";
+  let pageCss;
+  if (mode === "a4") {
+    pageCss = land ? "@page{size:A4 landscape;margin:0}" : "@page{size:A4 portrait;margin:0}";
+    items.forEach(p => { const s = document.createElement("div"); s.className = "ps " + (land ? "a4l" : "a4"); s.innerHTML = `<div class="ph">${printPageInner(p, { body:26, title:36, land })}</div>`; root.appendChild(s); });
+  } else {
+    pageCss = "@page{size:A4 landscape;margin:0}";
+    const list = items.slice();
+    // pagine bianche: la prima dietro la copertina, le altre prima della quarta di copertina
+    if (list.length % 4) list.splice(1, 0, { kind:"blank" });
+    while (list.length % 4) list.splice(list.length - 1, 0, { kind:"blank" });
+    const n = list.length, P = k => list[k - 1];
+    const half = p => `<div class="ph">${printPageInner(p, { body:17, title:24, land:false })}</div>`;
+    for (let s = 0; s < n / 4; s++) {
+      const front = document.createElement("div"); front.className = "ps bk"; front.innerHTML = half(P(n - 2 * s)) + half(P(2 * s + 1));
+      const back = document.createElement("div"); back.className = "ps bk"; back.innerHTML = half(P(2 * s + 2)) + half(P(n - 2 * s - 1));
+      root.appendChild(front); root.appendChild(back);
+    }
+  }
+  let st = $("#print-page-css"); if (!st) { st = document.createElement("style"); st.id = "print-page-css"; document.head.appendChild(st); }
+  st.textContent = pageCss;
+  const imgs = Array.from(root.querySelectorAll("img"));
+  Promise.all(imgs.map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
+    fitPrint(root);
+    document.body.classList.add("printing");
+    setTimeout(() => { window.print(); }, 60);
+  });
+}
+window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); });
+$("#btnPrintA4").addEventListener("click", () => doPrint("a4"));
+$("#btnPrintBk").addEventListener("click", () => {
+  askBox("Per il libretto:\n• stampa fronte-retro, «capovolgi sul lato corto»;\n• scala 100% (dimensioni effettive), margini nessuno;\n• piega i fogli a metà e pinza al centro.", "Stampa").then(ok => { if (ok) doPrint("booklet"); });
+});
+
+/* ---------------- Avvio ---------------- */
+(function start(){
+  if (SOLO) {
+    try { book = sanitizeBook(resolveStaticImages(JSON.parse($("#book-data").textContent), document)); } catch(e) { document.body.innerHTML = "<p style='padding:2em;font-family:sans-serif'>Il libro non si apre: il file è danneggiato.</p>"; return; }
+    $("#app").hidden = true;
+    const sb = document.getElementById("static-book"); if (sb) sb.remove();
+    document.title = (book.title || "Libro") + " — EduStory";
+    openReader(0);
+    return;
+  }
+  const raw = store.get(DRAFT_KEY);
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.pages) && d.pages.length) {
+        $("#resume").hidden = false;
+        $("#resumeText").innerHTML = `C'è un libro in corso: <strong>«${esc(d.title || "senza titolo")}»</strong>${d._noMedia ? " (le tavole vanno ricaricate: erano troppo pesanti per la memoria del browser)" : ""}.`;
+        $("#btnRiprendi").onclick = () => { $("#resume").hidden = true; const b = sanitizeBook(d); setBook(b, "Bozza ripresa."); $("#codice").value = toCodice(b); };
+        $("#btnScarta").onclick = async () => { if (await askBox("Eliminare la bozza salvata nel browser?", "Elimina")) { store.del(DRAFT_KEY); $("#resume").hidden = true; } };
+      }
+    } catch(e){}
+  }
+  renderChecks("#check3");
+})();
+</script>
+</body>
+</html>
