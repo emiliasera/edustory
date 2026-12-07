@@ -4,7 +4,7 @@
 
 EduStory trasforma il testo e le tavole di un albo illustrato in un libro da sfogliare, ascoltare, stampare e condividere. Funziona nel browser, su computer, LIM, tablet e telefono, anche senza internet dopo il primo caricamento.
 
-👉 **Apri l'app:** https://emiliasera.github.io/edustory/
+👉 **Presto disponibile:** https://emiliasera.github.io/edustory/
 
 ## Come si usa
 1. **Codice del libro** — incolla il testo che ti consegna la skill di Gemini «Crea EduStory» (`crea-edustory`), oppure scrivilo a mano seguendo il modello, oppure prova l'esempio.
