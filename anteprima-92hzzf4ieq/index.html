@@ -497,6 +497,8 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f6efdf;border
   </div>
   <div class="r-panel" id="rPanel" hidden role="group" aria-label="Impostazioni di lettura">
     <h2>Impostazioni di lettura</h2>
+    <label class="f">Tipo di voce</label>
+    <div class="seg" id="sGender"><button type="button" data-v="auto">La più naturale</button><button type="button" data-v="f">Femminile</button><button type="button" data-v="m">Maschile</button></div>
     <label class="f" for="sVoice">Voce</label>
     <select id="sVoice"></select>
     <p class="r-note" id="sVoiceNote"></p>
@@ -1259,13 +1261,16 @@ function sanitizeBook(b){
 
 /* ---------------- Impostazioni di lettura ---------------- */
 const SET_KEY = "officina-libro-impostazioni";
-const settings = Object.assign({ voice:"", rate:0.9, pause:"normali", useAudio:true, hl:true, font:"standard", size:3, upper:null, bg:"crema", view:"auto", anim:true }, (() => { try { return JSON.parse(store.get(SET_KEY) || "{}"); } catch(e) { return {}; } })());
+const settings = Object.assign({ voice:"", gender:"auto", rate:0.9, pause:"normali", useAudio:true, hl:true, font:"standard", size:3, upper:null, bg:"crema", view:"auto", anim:true }, (() => { try { return JSON.parse(store.get(SET_KEY) || "{}"); } catch(e) { return {}; } })());
 if (!["flip","fade","none"].includes(settings.turn)) settings.turn = settings.anim === false ? "none" : "flip";
 function saveSettings(){ const s = Object.assign({}, settings); delete s.upper; store.set(SET_KEY, JSON.stringify(s)); }
 settings.upper = null; // il maiuscolo segue il libro, salvo scelta nella sessione
 
 /* ---------------- Sintesi vocale ---------------- */
 const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+/* maschile o femminile: il browser non lo dice, lo ricaviamo dal nome delle voci italiane più diffuse */
+var VOCI_M = /\b(diego|giuseppe|benigno|calimero|cataldo|gianni|lisandro|rinaldo|cosimo|luca|marco|roberto|paolo|matteo|male|maschil|uomo)\b|it-it-x-it[cd]/i;
+var VOCI_F = /\b(isabella|elsa|fabiola|fiamma|imelda|irma|palmira|pierina|alice|federica|paola|emma|bianca|carla|silvia|google italiano|female|femminil|donna)\b|it-it-x-it[ab]/i;
 let voices = [];
 function loadVoices(){ if (!hasTTS) return; voices = speechSynthesis.getVoices() || []; fillVoiceSelect(); }
 if (hasTTS) { loadVoices(); speechSynthesis.addEventListener ? speechSynthesis.addEventListener("voiceschanged", loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices); }
@@ -1286,11 +1291,13 @@ function voiceScore(v){
   if ((v.lang || "").replace("_", "-").toLowerCase() === (book && book.lang || "it-IT").toLowerCase()) s += 5;
   return s;
 }
+function voiceGender(v){ const n = v.name || ""; if (!VOCI_M) return ""; return VOCI_M.test(n) ? "m" : VOCI_F.test(n) ? "f" : ""; }
 function pickVoice(){
   const list = langVoices();
   const chosen = list.find(v => v.name === settings.voice);
   if (chosen) return chosen;
-  return list.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+  const g = settings.gender, bonus = v => !g || g === "auto" ? 0 : voiceGender(v) === g ? 200 : voiceGender(v) ? -200 : -50;
+  return list.slice().sort((a, b) => (voiceScore(b) + bonus(b)) - (voiceScore(a) + bonus(a)))[0] || null;
 }
 function fillVoiceSelect(){
   const sel = $("#sVoice"); if (!sel) return;
@@ -1300,8 +1307,11 @@ function fillVoiceSelect(){
   if (!list.length) { sel.innerHTML = `<option value="">Voce predefinita del dispositivo</option>`; $("#sVoiceNote").textContent = "Non trovo voci per la lingua del libro: il dispositivo userà la voce predefinita. Puoi installarne una nelle impostazioni di sintesi vocale del sistema."; return; }
   const cur = pickVoice();
   list.sort((a, b) => voiceScore(b) - voiceScore(a));
-  list.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name.replace(/^Microsoft\s+/, "") + (v.localService ? "" : " · online"); if (cur && v.name === cur.name) o.selected = true; sel.appendChild(o); });
+  list.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name.replace(/^Microsoft\s+/, "") + ({ m:" · maschile", f:" · femminile" }[voiceGender(v)] || "") + (v.localService ? "" : " · online"); if (cur && v.name === cur.name) o.selected = true; sel.appendChild(o); });
   $("#sVoiceNote").textContent = "Le voci in cima alla lista sono le più naturali. Le voci «online» richiedono internet e a volte non evidenziano le parole. Per voci migliori: su PC usa Edge (voci «Natural»); su iPad e iPhone scarica una voce italiana «avanzata» in Impostazioni › Accessibilità › Contenuto letto › Voci; su Android installa la voce italiana di Google in alta qualità.";
+  if (settings.gender && settings.gender !== "auto" && !list.some(v => voiceGender(v) === settings.gender)) {
+    $("#sVoiceNote").textContent = (settings.gender === "m" ? "Su questo dispositivo non trovo una voce italiana maschile. " : "Su questo dispositivo non trovo una voce italiana femminile. ") + "Su PC, con Edge, ci sono Diego e Giuseppe (maschili) e Isabella ed Elsa (femminili); su iPad e iPhone scarica Luca o Federica in Impostazioni › Accessibilità › Contenuto letto › Voci; su Android scegli la voce in Impostazioni › Sintesi vocale › Google › Italiano.";
+  }
 }
 
 /* ---------------- Lettore ---------------- */
@@ -1697,7 +1707,7 @@ function syncPanel(){
   $("#sAudio").checked = !!settings.useAudio; $("#sHl").checked = !!settings.hl;
   $("#sSize").value = settings.size;
   $("#sUpper").checked = settings.upper == null ? !!(book && book.upper) : settings.upper;
-  [["#sFont", settings.font], ["#sBg", settings.bg], ["#sView", settings.view], ["#sTurn", settings.turn], ["#sPause", settings.pause]].forEach(([s, v]) => $$(s + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false")));
+  [["#sFont", settings.font], ["#sBg", settings.bg], ["#sView", settings.view], ["#sTurn", settings.turn], ["#sPause", settings.pause], ["#sGender", settings.gender]].forEach(([s, v]) => $$(s + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false")));
 }
 $("#rSettings").addEventListener("click", () => togglePanel());
 $("#sDone").addEventListener("click", () => togglePanel(false));
@@ -1709,6 +1719,7 @@ $("#sHl").addEventListener("change", e => { settings.hl = e.target.checked; if (
 $("#sSize").addEventListener("input", e => { settings.size = +e.target.value; saveSettings(); renderReader(0); });
 $("#sUpper").addEventListener("change", e => { settings.upper = e.target.checked; saveSettings(); renderReader(0); });
 [["#sPause","pause"]].forEach(([s, k]) => $$(s + " button").forEach(b => b.addEventListener("click", () => { settings[k] = b.dataset.v; saveSettings(); syncPanel(); })));
+$$("#sGender button").forEach(b => b.addEventListener("click", () => { settings.gender = b.dataset.v; settings.voice = ""; saveSettings(); syncPanel(); fillVoiceSelect(); }));
 [["#sFont","font"],["#sBg","bg"],["#sView","view"],["#sTurn","turn"]].forEach(([s, k]) => $$(s + " button").forEach(b => b.addEventListener("click", () => { settings[k] = b.dataset.v; saveSettings(); syncPanel(); renderReader(0); })));
 $("#sTest").addEventListener("click", () => {
   stopSpeech();
