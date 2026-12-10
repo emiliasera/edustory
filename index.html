@@ -535,7 +535,7 @@ details.help pre{white-space:pre-wrap;font-size:.85rem;background:#f6efdf;border
 "use strict";
 /* EduStory — EduApp progettata da Emilia Sera — www.edugem.it — CC BY-NC-SA 4.0 */
 const ORIGINAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-const APP_VERSION = "1.9";
+const APP_VERSION = "1.10";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1189,6 +1189,64 @@ function wireDrop(zoneSel, inputSel, handler){
 wireDrop("#dropImg", "#fileImg", addImages);
 wireDrop("#dropAud", "#fileAud", addAudios);
 
+/* Codice arrivato in JSON (per esempio da un assistente IA): lo converte nel formato di EduStory */
+function jsonACodice(raw){
+  let s = String(raw || "").replace(/\r\n?/g, "\n").replace(/^\s*```[^\n]*$/gm, "").trim();
+  if (!/^[\[{]/.test(s)) return null;
+  let d;
+  try { d = JSON.parse(s); }
+  catch(e) { try { d = JSON.parse(s.replace(/,\s*([}\]])/g, "$1")); } catch(e2) { return null; } }
+  const nk = k => String(k).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+  const get = (o, names) => {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return undefined;
+    for (const k of Object.keys(o)) if (names.includes(nk(k))) return o[k];
+    return undefined;
+  };
+  const txt = v => v == null ? "" : Array.isArray(v) ? v.map(txt).filter(Boolean).join("\n\n") : typeof v === "object" ? txt(get(v, ["testo","text","contenuto","content"])) : String(v).trim();
+  const one = v => txt(v).replace(/\s*\n\s*/g, " ");
+  if (Array.isArray(d)) d = { pagine: d };
+  const inner = get(d, ["libro","book","albo","storia","story"]);
+  if (inner && typeof inner === "object" && !Array.isArray(inner)) d = Object.assign({}, inner, d);
+  const K = {
+    titolo:["titolo","title"], sottotitolo:["sottotitolo","subtitle"], autore:["autore","autrice","autori","author","authors"],
+    lettori:["lettori","eta","lettore","readers","age","destinatari","target"], lingua:["lingua","language","lang"],
+    maiuscolo:["maiuscolo","stampatello","uppercase","testomaiuscolo"], layout:["layout","impaginazione"], formato:["formato","format"],
+    crediti:["crediti","credits"], immagine:["immagine","image","tavola","img","illustrazione","file"],
+    testo:["testo","text","contenuto","content","narrazione"], alt:["alt","testoalternativo","alttext","descrizione","descrizioneimmagine","description"],
+    numero:["numero","n","num","pagina","page","number"]
+  };
+  const L = ["=== LIBRO ==="];
+  const add = (key, v, arr = L) => { const x = one(v); if (x) arr.push(key + ": " + x); };
+  add("TITOLO", get(d, K.titolo)); add("SOTTOTITOLO", get(d, K.sottotitolo)); add("AUTORE", get(d, K.autore));
+  add("LETTORI", get(d, K.lettori)); add("LINGUA", get(d, K.lingua)); add("FORMATO", get(d, K.formato));
+  const up = get(d, K.maiuscolo); if (up !== undefined) L.push("MAIUSCOLO: " + (up === true || /^(s[iì]|yes|true|1|vero)/i.test(String(up)) ? "sì" : "no"));
+  add("LAYOUT", get(d, K.layout));
+  const cov = get(d, ["copertina","cover"]);
+  L.push("", "=== COPERTINA ===");
+  if (cov && typeof cov === "object") { L.push("IMMAGINE: " + (one(get(cov, K.immagine)) || "tavola-00")); add("ALT", get(cov, K.alt)); }
+  else L.push("IMMAGINE: tavola-00");
+  let pages = get(d, ["pagine","pages","pagina","scene","tavole"]);
+  if (!Array.isArray(pages)) {
+    pages = Object.keys(d).filter(k => /^pagina\s*\d+$/i.test(String(k).trim()) || /^page\s*\d+$/i.test(String(k).trim()))
+      .map(k => Object.assign({ numero: parseInt(String(k).replace(/\D/g, ""), 10) }, typeof d[k] === "object" ? d[k] : { testo: d[k] }));
+  }
+  if (!pages.length) return null;
+  pages.forEach((pg, i) => {
+    const o = (pg && typeof pg === "object") ? pg : { testo: pg };
+    const n = parseInt(one(get(o, K.numero)), 10) || (i + 1);
+    L.push("", "=== PAGINA " + n + " ===");
+    L.push("IMMAGINE: " + (one(get(o, K.immagine)) || ("tavola-" + String(n).padStart(2, "0"))));
+    add("LAYOUT", get(o, K.layout));
+    const tx = txt(get(o, K.testo)); if (tx) L.push("TESTO: " + tx);
+    add("ALT", get(o, K.alt));
+  });
+  const fin = get(d, ["fine","end","finale","ultimapagina","chiusura"]);
+  const cr = get(d, K.crediti) || (fin && typeof fin === "object" ? get(fin, K.crediti) : undefined);
+  const ft = fin && typeof fin === "object" ? (get(fin, K.testo) || get(fin, ["domanda","question","invito"])) : fin;
+  if (ft || cr) { L.push("", "=== FINE ==="); const x = txt(ft); if (x) L.push("TESTO: " + x); add("CREDITI", cr); }
+  return L.join("\n");
+}
+
 /* ---------------- Passo 1 ---------------- */
 $("#modelloCodice").textContent = CODICE_ESEMPIO;
 $("#btnLeggiCodice").addEventListener("click", () => {
@@ -1197,6 +1255,9 @@ $("#btnLeggiCodice").addEventListener("click", () => {
     try { raw = decodeURIComponent(raw.replace(/\+/g, " ")); $("#codice").value = raw; } catch(e) {}
   }
   if (!raw.trim()) { showMsg("#codiceMsg", "warn", "Il riquadro è vuoto: incolla il codice del libro."); return; }
+  let convertito = "";
+  const daJson = jsonACodice(raw);
+  if (daJson) { raw = daJson; $("#codice").value = daJson; convertito = " Il codice era in formato JSON: l'ho trasformato nel formato di EduStory, controlla il testo."; }
   const { book: b, warnings } = parseCodice(raw);
   const n = b.pages.filter(p => p.kind === "page").length;
   if (!n && !b.title) { showMsg("#codiceMsg", "err", "Non riconosco il codice: controlla che ci siano le parti === LIBRO ===, === COPERTINA === e === PAGINA 1 ===."); return; }
@@ -1208,7 +1269,7 @@ $("#btnLeggiCodice").addEventListener("click", () => {
     });
   }
   const w = warnings.length ? "<ul>" + warnings.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "";
-  setBook(b, `Libro creato: «${esc(b.title || "senza titolo")}», ${n} pagine più la copertina.${w}`);
+  setBook(b, `Libro creato: «${esc(b.title || "senza titolo")}», ${n} pagine più la copertina.${esc(convertito)}${w}`);
 });
 $("#btnIncolla").addEventListener("click", async () => {
   try {
